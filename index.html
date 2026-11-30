@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Moments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one narrow phone column, a "studio at night" look: dark ground, warm key light on the one thing to do next. */
+:root {
+  color-scheme: dark;
+  --bg: #0d0f12;
+  --surface: #161a1f;
+  --surface-2: #1e232a;
+  --line: #2a3038;
+  --fg: #eceae4;
+  --muted: #9a9fa8;
+  --accent: #f0b44c;      /* key light */
+  --accent-ink: #1a1307;
+  --good: #7fcf9a;
+  --warn: #e98b6d;
+  --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img, iframe { max-width: 100%; }
+[hidden] { display: none !important; }
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: #000; border: 1px solid var(--line); }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+label.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 75%; line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.55rem; font-weight: 750; }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font: 600 11px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+button, a.btn {
+  font: 600 15px/1 var(--body); border: 1px solid var(--line); background: var(--surface-2); color: var(--fg);
+  border-radius: 999px; padding: 13px 18px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+}
+button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ghost { background: transparent; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 auto; }
+
+header { display: flex; flex-direction: column; gap: 8px; }
+.stats { display: flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.stat b { font: 800 1.4rem/1 var(--display); font-stretch: 75%; display: block; }
+.stat span { font-size: 12px; color: var(--muted); }
+
+nav.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+nav.tabs button { border: 0; border-radius: 0; background: none; padding: 10px 4px; margin-right: 14px; color: var(--muted); border-bottom: 2px solid transparent; }
+nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+.card {
+  display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; width: 100%;
+  font: inherit; color: inherit; line-height: 1.4;
+}
+.card > div { min-width: 0; }
+.card .q { font-weight: 600; }
+.card .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.mono { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--display); color: #0d0f12; }
+.chip { font: 600 11px/1 var(--body); padding: 6px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip.due { color: var(--accent); border-color: var(--accent); }
+.chip.done { color: var(--good); border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+.section-label { display: flex; justify-content: space-between; align-items: baseline; }
+
+/* Moment flow */
+.stage { display: flex; flex-direction: column; gap: 18px; }
+.steps { display: flex; gap: 6px; }
+.steps i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.steps i.on { background: var(--accent); }
+.guest { display: flex; gap: 12px; align-items: center; }
+.guest .mono { width: 52px; height: 52px; font-size: 18px; }
+.question { font: 750 1.9rem/1.1 var(--display); font-stretch: 72%; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.line {
+  font: 700 1.5rem/1.2 var(--display); font-stretch: 78%;
+  border-left: 3px solid var(--accent); padding-left: 14px;
+}
+.caveat { font-size: 13px; color: var(--warn); }
+textarea {
+  width: 100%; min-height: 130px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px; font: 15px/1.5 var(--body);
+}
+.mic[aria-pressed="true"] { background: var(--warn); color: #1a0c07; border-color: var(--warn); }
+ul.points { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.fb-got { color: var(--good); }
+.fb-miss { color: var(--warn); }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .stage > * { animation: rise .35s ease both; }
+  @keyframes rise { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <span class="eyebrow">Your daily moments</span>
+    <h1>Moments</h1>
+    <p class="muted">Three short clips a day from experts on Diary of a CEO. Guess, watch, tell it back, use it.</p>
+  </header>
+  <p class="muted">Loading…</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const EPISODES = {
+  oz: { guest: "Oz Pearlman", role: "Mentalist", vid: "4qfxHfBJ3Mw", initials: "OP", color: "#f0b44c",
+        title: "This Small Mistake Makes People Dislike You!" },
+  jp: { guest: "Jordan Peterson", role: "Clinical psychologist", vid: "IRCZ1Mt2a8M", initials: "JP", color: "#8fb8de",
+        title: "STOP WASTING YOUR LIFE!" },
+  ns: { guest: "Nate Soares", role: "AI safety researcher", vid: "RYn8d5hmKgw", initials: "NS", color: "#c9a3e6",
+        title: "They Hid The 60-Page AI Report!" }
+};
+
+const MOMENTS = [
+  { id: "oz-names", ep: "oz", start: 3108, end: 3240,
+    q: "Why do you forget someone's name seconds after hearing it, and what fixes it?",
+    idea: "It isn't a memory problem. You were busy planning what to say, so you never really heard the name. Oz uses \"listen, repeat, reply\", borrowed from lather, rinse, repeat: actually listen, say their name back straight away, then attach a hook. The hook can be how it's spelled, something they're wearing, or someone you already know with that name.",
+    line: "Listen, repeat, reply. You didn't forget their name. You never heard it.",
+    opener: "Apparently most of us forget names because we never actually listened to them in the first place.",
+    points: ["It's a listening problem, not a memory problem", "Repeat the name back straight away", "Add a hook: spelling, something visual, or a person you know with that name"] },
+  { id: "oz-spielberg", ep: "oz", start: 2515, end: 2618,
+    q: "Oz finally met Steven Spielberg. Why did he end up asking him zero questions?",
+    idea: "Spielberg spent the whole conversation firing questions at Oz about his life. Oz's takeaway: the most interesting person in the room tends to be the most interested one. Give full attention, and skip \"what do you do?\" for a question that knocks people off autopilot.",
+    line: "The most interesting person in the room is the most interested one.",
+    opener: "Do you know what happened when a mentalist finally met Steven Spielberg?",
+    points: ["Spielberg kept asking Oz about himself", "Being interested beats being interesting", "Ask questions people haven't heard before, not \"what do you do?\""] },
+  { id: "oz-lucky", ep: "oz", start: 447, end: 532,
+    q: "How did a 14-year-old magician get any restaurant table to say yes in under 10 seconds?",
+    idea: "He never asked \"Do you want to see a trick?\", which invites a no. He opened with an upbeat question that can't be answered yes or no (\"Did you hear why it's your lucky night?\"), then said the owner brought him in as a treat. That gave him social proof and showed it was free, so there was nowhere to say no.",
+    line: "Ask an open, positive question and leave no place to say no.",
+    opener: "Want to hear the line a mentalist used as a teenager to get every table to let him perform?",
+    points: ["An open, positive question, not yes or no", "\"The owner brought me in\" gives social proof", "\"As a treat\" removes the worry about paying"] },
+  { id: "oz-notes", ep: "oz", start: 1273, end: 1351,
+    q: "Why does a mentalist write down everything about everyone he meets, straight after every show?",
+    idea: "Right after meeting people, Oz logs names, kids, favourite things and funny moments in his phone. Bringing a detail up later feels like magic to the other person. The longer the gap, the more impressive it is: a favourite colour mentioned the next day is nothing, but two years later it's unforgettable.",
+    line: "A remembered detail is a coupon that gets more valuable the longer you hold it.",
+    opener: "Here's something that works better than a compliment: remember something small, then bring it up months later.",
+    points: ["Write details down immediately", "Small personal details matter most", "The longer you wait, the more impressive it is"] },
+  { id: "oz-tomorrow", ep: "oz", start: 2037, end: 2105,
+    q: "What's a 24-hour trick for doing the thing you're dreading right now?",
+    idea: "Rate how much you dread the task from 1 to 10, then do it. Set an alarm for 24 hours later and rate it again. It's almost always close to nothing. Once you've proved that to yourself a few times, you can skip ahead: \"I'll feel nothing about this tomorrow, so I'll do it now.\"",
+    line: "Ask how you'll feel about it tomorrow. Usually, nothing.",
+    opener: "I've been trying a procrastination trick: rate your dread, do the thing, then rate it again the next day.",
+    points: ["Rate the dread before", "Set an alarm 24 hours later and rate again", "It's usually near zero, so do it now"] },
+  { id: "oz-lies", ep: "oz", start: 839, end: 923,
+    q: "What's the only reliable way to tell if someone you know is lying?",
+    idea: "A lie detector starts by recording how you look when you tell the truth. Do the same with people you see often. Notice how much detail they normally give, their pace and their rhythm, then watch for changes from their own baseline. There's no universal tell, and it barely works on strangers.",
+    line: "Learn what their truth looks like first. A lie shows up as a change.",
+    opener: "Did you know lie detectors don't look for a lying sign? They compare you to your own truth.",
+    points: ["Learn their baseline when they're honest", "Watch detail level, pace and rhythm", "Works with people you know, not strangers"] },
+
+  { id: "jp-vacuum", ep: "jp", start: 631, end: 690,
+    q: "A man's first therapy task was to vacuum his room. Why did it take him over a week?",
+    idea: "He got the vacuum as far as his doorway, then stepped over it for a whole week. Peterson still counted it as progress, since he got it out of the closet. His rule: if someone can't do a step, make the step smaller until they will, however small that is.",
+    line: "Make the task small enough that you'll actually do it.",
+    opener: "There's a great Jordan Peterson story about a guy who couldn't get a vacuum cleaner into his own room.",
+    points: ["Left the vacuum at the door for a week", "That still counts as a first step", "Shrink the task until it actually gets done"] },
+  { id: "jp-cards", ep: "jp", start: 1282, end: 1381,
+    q: "When someone you love is upset, why is jumping in with a fix usually wrong?",
+    idea: "Being upset often starts as a vague sense that something's wrong. Let them lay out everything that might be wrong, even the parts about you. Once it's all out, most of the worries fall away on their own and you can both spot the real problem. Fix too early and you're probably fixing the wrong thing.",
+    line: "Listen until the real problem shows up. Fix too early and you fix the wrong thing.",
+    opener: "I heard a good point: once you've named a problem properly, you've solved most of it.",
+    points: ["Let them lay all the cards on the table", "Most worries drop away once they're said out loud", "Fixing early means fixing the wrong problem"] },
+  { id: "jp-conflict", ep: "jp", start: 2330, end: 2392,
+    q: "Why would someone who hates conflict choose to have the argument now?",
+    idea: "Peterson calls himself very agreeable, but he still raises problems early, because conflict delayed is conflict multiplied. Put it on the table, work it through to the bottom, fix it and move on, so you don't have the same fight again. You can still agree on a good time to have it.",
+    line: "Conflict delayed is conflict multiplied.",
+    opener: "Do you deal with things straight away or let them sit? Someone put it as: conflict delayed is conflict multiplied.",
+    points: ["Agreeable people still need to raise problems", "Delayed conflict grows", "Fix it fully so you don't fight about it again"] },
+  { id: "jp-script", ep: "jp", start: 3001, end: 3086,
+    q: "Your partner says \"that really bothered me\". What one question turns it into a fix?",
+    idea: "Ask: \"If I'd said what you wanted in that moment, what would I have said?\" Then say it, even if it feels fake the first time. Now you both have a script for next time, and it gets better with practice. The same rule works at work: bring your boss a solution, not just a problem.",
+    line: "Ask what they wish you'd said, then say it.",
+    opener: "Here's a question that defuses arguments: what would you have wanted me to say?",
+    points: ["Ask what they wanted you to say", "Actually say it back", "It's clumsy at first and improves with practice"] },
+
+  { id: "ns-bridge", ep: "ns", start: 308, end: 355,
+    q: "AI experts argue whether the risk is 30% or 90%. Why does that argument barely matter?",
+    idea: "Soares compares it to engineers arguing over whether a bridge has a 30% or 90% chance of collapsing. They disagree on the number, but both numbers point to the same action: close the bridge.",
+    line: "When experts argue 30% versus 90%, the news is that both think it's high.",
+    opener: "If one engineer said 30% and another said 90% chance a bridge collapses, would you drive over it?",
+    points: ["Experts disagree on the exact number", "The bridge analogy", "Both numbers lead to the same action"] },
+  { id: "ns-maths", ep: "ns", start: 661, end: 745,
+    q: "What does AI solving a 167-year-old maths problem have to do with your future?",
+    idea: "Soares says AI recently proved the Riemann hypothesis and produced roughly 50 years' worth of maths results in 3 months. His worry isn't the maths. If AI can do 50 years of AI research in 3 months, much more capable AIs could arrive much sooner than anyone planned for.",
+    line: "What happens when AI does 50 years of AI research in 3 months?",
+    caveat: "These are Soares's claims about very recent events. Check the latest before repeating them as fact.",
+    opener: "Did you hear AI apparently cracked the Riemann hypothesis? The worry isn't really the maths.",
+    points: ["A 167-year-old problem fell", "About 50 years of maths in 3 months", "AI research could speed up the same way"] },
+  { id: "ns-doubling", ep: "ns", start: 2334, end: 2414,
+    q: "What's scarier than exponential growth?",
+    idea: "Exponential growth doubles at a steady pace. If AIs help build the next AIs, each doubling could come faster than the last: a year, then 6 months, then 3 months, then 6 weeks. That's hyperbolic growth, the idea behind \"the singularity\", limited only by physics and hardware.",
+    line: "Not just doubling: the time between doublings keeps halving.",
+    opener: "Do you know the difference between exponential and hyperbolic growth? It's most of the AI debate in one idea.",
+    points: ["Exponential means a steady doubling time", "Self-improvement shortens each doubling", "That's hyperbolic growth, capped by physics"] },
+  { id: "ns-wiki", ep: "ns", start: 3187, end: 3245,
+    q: "Who tries harder to get your attention: Wikipedia asking for $2, or AI companies warning you about AI?",
+    idea: "Soares points out that AI bosses talk about the dangers in niche interviews, yet Wikipedia puts more effort into its donation banners than AI companies put into warning the public. His point: judge them by what they do, not what they say.",
+    line: "Judge companies by what they do, not by what they say on podcasts.",
+    opener: "Here's a comparison that stuck with me: Wikipedia tries harder to get your $2 than AI labs try to warn you.",
+    points: ["Leaders say they're worried", "Their actions don't match", "The Wikipedia banner comparison"] }
+];
+
+const DAY = 86400000;
+const INTERVALS = [1, 5, 14]; // days until replay 1, 2, 3 (roughly day 2, 7 and 21)
+
+const S = { progress: {}, view: "today", flow: null, store: null, dictation: null, sample: null };
+
+function fmt(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m + ":" + String(s).padStart(2, "0"); }
+function embed(m) {
+  const src = "https://www.youtube-nocookie.com/embed/" + EPISODES[m.ep].vid + "?start=" + m.start + "&end=" + m.end + "&rel=0&playsinline=1&modestbranding=1";
+  return `<div class="video"><iframe src="${src}" title="${esc(EPISODES[m.ep].guest)} on Diary of a CEO, ${fmt(m.start)} to ${fmt(m.end)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>`;
+}
+function ytUrl(m) { return "https://www.youtube.com/watch?v=" + EPISODES[m.ep].vid + "&t=" + m.start + "s"; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2200); }
+function startOfDay(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+
+/* ---------- storage: shared db per person, else this browser ---------- */
+const LS_KEY = "moments-progress-v1";
+function lsLoad() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { return {}; } }
+function lsSave() { try { localStorage.setItem(LS_KEY, JSON.stringify(S.progress)); } catch (e) {} }
+
+function initStore() { S.progress = lsLoad(); render(); }
+function save(id) { lsSave(); }
+
+/* Browser speech recognition (Chrome, Edge, Safari). Same small surface the page uses. */
+function initExtras() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  let rec = null, h = { partial: () => {}, final: () => {}, state: () => {} };
+  S.dictation = {
+    onPartial: fn => h.partial = fn, onFinal: fn => h.final = fn, onState: fn => h.state = fn,
+    start() {
+      return new Promise((resolve, reject) => {
+        try {
+          rec = new SR(); rec.lang = "en-GB"; rec.interimResults = true; rec.continuous = true;
+          rec.onresult = ev => {
+            let interim = "";
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const r = ev.results[i];
+              if (r.isFinal) h.final({ text: r[0].transcript.trim() }); else interim += r[0].transcript;
+            }
+            h.partial({ text: interim });
+          };
+          rec.onerror = ev => { const code = ev.error === "not-allowed" ? "not_granted" : ev.error; h.state({ state: "idle", reason: code }); reject({ code }); };
+          rec.onend = () => h.state({ state: "idle", reason: "stopped" });
+          rec.onstart = () => { h.state({ state: "listening" }); resolve(); };
+          rec.start();
+        } catch (e) { reject({ code: "unavailable" }); }
+      });
+    },
+    stop() { try { rec && rec.stop(); } catch (e) {} return Promise.resolve(); }
+  };
+}
+
+/* ---------- scheduling ---------- */
+function status(m) {
+  const p = S.progress[m.id];
+  if (!p || !p.learnedAt) return "new";
+  if (p.stage >= INTERVALS.length) return "kept";
+  return Date.now() >= p.due ? "due" : "waiting";
+}
+function todayPlan() {
+  const due = MOMENTS.filter(m => status(m) === "due");
+  const learnedToday = MOMENTS.filter(m => { const p = S.progress[m.id]; return p && p.learnedAt && startOfDay(p.learnedAt) === startOfDay(Date.now()); }).length;
+  // take new moments round-robin across guests so a day mixes voices
+  const byEp = Object.keys(EPISODES).map(k => MOMENTS.filter(m => m.ep === k && status(m) === "new"));
+  const mixed = [];
+  for (let i = 0; byEp.some(l => l[i]); i++) byEp.forEach(l => l[i] && mixed.push(l[i]));
+  const fresh = mixed.slice(0, Math.max(0, 3 - learnedToday));
+  return { due, fresh, learnedToday };
+}
+function markLearned(m, retell) {
+  const p = S.progress[m.id] || {};
+  p.learnedAt = p.learnedAt || Date.now();
+  p.stage = 0; p.due = startOfDay(Date.now()) + INTERVALS[0] * DAY;
+  if (retell) p.retell = retell.slice(0, 2000);
+  S.progress[m.id] = p; save(m.id);
+}
+function markReplay(m, gotIt) {
+  const p = S.progress[m.id];
+  if (gotIt) { p.stage = (p.stage || 0) + 1; } else { p.stage = 0; }
+  if (p.stage < INTERVALS.length) p.due = startOfDay(Date.now()) + INTERVALS[p.stage] * DAY;
+  save(m.id);
+}
+function markUsed(m) {
+  const p = S.progress[m.id] || {};
+  p.used = (p.used || 0) + 1; p.lastUsed = Date.now();
+  S.progress[m.id] = p; save(m.id);
+  toast("Logged. Nice work using it.");
+  render();
+}
+
+/* ---------- rendering ---------- */
+function mono(ep, big) { const e = EPISODES[ep]; return `<div class="mono" style="background:${e.color}" aria-hidden="true">${e.initials}</div>`; }
+function cardHTML(m, chip) {
+  const e = EPISODES[m.ep];
+  return `<button class="card" data-open="${m.id}">${mono(m.ep)}<div><div class="q">${esc(m.q)}</div><div class="meta">${esc(e.guest)} · ${fmt(m.end - m.start)} clip</div></div>${chip}</button>`;
+}
+function chipFor(m) {
+  const s = status(m), p = S.progress[m.id] || {};
+  if (s === "due") return `<span class="chip due">Replay</span>`;
+  if (s === "new") return `<span class="chip">New</span>`;
+  if (s === "kept") return `<span class="chip done">Kept${p.used ? " · used " + p.used : ""}</span>`;
+  const days = Math.max(1, Math.round((p.due - startOfDay(Date.now())) / DAY));
+  return `<span class="chip">${p.used ? "Used " + p.used + " · " : ""}in ${days}d</span>`;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (S.flow) { app.innerHTML = flowHTML(); bindFlow(); return; }
+  const plan = todayPlan();
+  const learned = MOMENTS.filter(m => status(m) !== "new").length;
+  const used = MOMENTS.reduce((n, m) => n + ((S.progress[m.id] || {}).used || 0), 0);
+  const kept = MOMENTS.filter(m => status(m) === "kept").length;
+  let body = "";
+  if (S.view === "today") {
+    const empty = !plan.due.length && !plan.fresh.length;
+    body = `
+      ${plan.due.length ? `<div class="section-label"><h3>Replays due</h3><span class="muted">${plan.due.length}</span></div>
+        <div class="list">${plan.due.map(m => cardHTML(m, chipFor(m))).join("")}</div>` : ""}
+      ${plan.fresh.length ? `<div class="section-label"><h3>New today</h3><span class="muted">${plan.fresh.length} of 3</span></div>
+        <div class="list">${plan.fresh.map(m => cardHTML(m, chipFor(m))).join("")}</div>` : ""}
+      ${empty ? `<div class="panel"><h3>You're done for today</h3><p class="muted">Come back tomorrow for replays and new moments. Used something in a conversation? Log it from the Library.</p></div>` : ""}`;
+  } else {
+    body = Object.keys(EPISODES).map(k => {
+      const e = EPISODES[k];
+      return `<div class="section-label"><h3>${esc(e.guest)}</h3><a class="muted" href="https://www.youtube.com/watch?v=${e.vid}" target="_blank" rel="noopener">Full episode</a></div>
+        <div class="list">${MOMENTS.filter(m => m.ep === k).map(m => cardHTML(m, chipFor(m))).join("")}</div>`;
+    }).join("");
+  }
+  app.innerHTML = `
+    <header>
+      <span class="eyebrow">Your daily moments</span>
+      <h1>Moments</h1>
+      <p class="muted">Short clips from experts on Diary of a CEO. Guess, watch, tell it back, then use it in a real conversation.</p>
+      <div class="stats">
+        <div class="stat"><b>${learned}/${MOMENTS.length}</b><span>learned</span></div>
+        <div class="stat"><b>${kept}</b><span>kept after 3 replays</span></div>
+        <div class="stat"><b>${used}</b><span>used in real life</span></div>
+      </div>
+    </header>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="${S.view === "today"}" data-view="today">Today</button>
+      <button role="tab" aria-selected="${S.view === "library"}" data-view="library">Library</button>
+    </nav>
+    ${body}
+    ${S.store ? "" : `<p class="muted" style="font-size:12px">Progress is saved in this browser only.</p>`}`;
+  app.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); });
+  app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openMoment(b.dataset.open));
+}
+
+function openMoment(id) {
+  const m = MOMENTS.find(x => x.id === id);
+  const s = status(m);
+  S.flow = { m, mode: s === "due" ? "replay" : (s === "new" ? "learn" : "review"), step: 0, guess: "", retell: "", feedback: null };
+  render(); window.scrollTo(0, 0);
+}
+function closeFlow() { S.flow = null; stopDictation(); render(); window.scrollTo(0, 0); }
+
+function flowHTML() {
+  const { m, mode, step } = S.flow, e = EPISODES[m.ep];
+  const head = `<div class="top"><button class="ghost" data-act="close">← Back</button><span class="eyebrow">${mode === "replay" ? "Replay" : mode === "learn" ? "New moment" : "Review"}</span></div>
+    <div class="guest">${mono(m.ep)}<div><div style="font-weight:600">${esc(e.guest)}</div><div class="muted" style="font-size:13px">${esc(e.role)} · Diary of a CEO</div></div></div>`;
+
+  if (mode === "replay") {
+    if (step === 0) return `<div class="stage">${head}
+      <p class="eyebrow">Say the answer out loud before you reveal it</p>
+      <p class="question">${esc(m.q)}</p>
+      <button class="primary" data-act="next">Reveal</button></div>`;
+    return `<div class="stage">${head}
+      <p class="line">${esc(m.line)}</p>
+      <div class="panel"><p>${esc(m.idea)}</p></div>
+      <details><summary class="muted">Rewatch the clip</summary>${embed(m)}</details>
+      <p class="eyebrow">Did you remember the main idea?</p>
+      <div class="row"><button data-act="missed">Not really</button><button class="primary" data-act="gotit">Yes, I had it</button></div>
+      <button class="ghost" data-act="used">I used this in a conversation</button></div>`;
+  }
+
+  const steps = `<div class="steps" aria-hidden="true">${[0,1,2,3,4].map(i => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+  if (step === 0) return `<div class="stage">${head}${steps}
+    <p class="question">${esc(m.q)}</p>
+    <label class="eyebrow" for="guess">Your guess first, even if it's wrong</label>
+    <textarea id="guess" style="min-height:80px" placeholder="Type a quick guess…">${esc(S.flow.guess)}</textarea>
+    <button class="primary" data-act="next">Lock in my guess</button></div>`;
+  if (step === 1) return `<div class="stage">${head}${steps}
+    <p class="eyebrow">Watch the moment</p>
+    <p class="question" style="font-size:1.4rem">${esc(m.q)}</p>
+    ${embed(m)}
+    <p class="muted" style="font-size:13px">${fmt(m.start)} to ${fmt(m.end)} of the episode. It stops on its own. <a class="muted" href="${ytUrl(m)}" target="_blank" rel="noopener">Open on YouTube</a></p>
+    ${S.flow.guess ? `<p class="muted" style="font-size:13px">Your guess: “${esc(S.flow.guess)}”</p>` : ""}
+    <button data-act="next">I've watched it</button></div>`;
+  if (step === 2) return `<div class="stage">${head}${steps}
+    <p class="eyebrow">The line worth repeating</p>
+    <p class="line">${esc(m.line)}</p>
+    <div class="panel"><p>${esc(m.idea)}</p>${m.caveat ? `<p class="caveat">${esc(m.caveat)}</p>` : ""}</div>
+    <button class="primary" data-act="next">Now tell it back</button></div>`;
+  if (step === 3) {
+    const fb = S.flow.feedback;
+    return `<div class="stage">${head}${steps}
+    <p class="eyebrow">Tell it back</p>
+    <h2>Explain it like you're telling a friend</h2>
+    <p class="muted">Aim for about 30 seconds. Don't look back at the line.</p>
+    <textarea id="retell" placeholder="So there's this idea from ${esc(e.guest)}…">${esc(S.flow.retell)}</textarea>
+    <div class="row">
+      ${S.dictation ? `<button class="mic" data-act="mic" aria-pressed="false">🎙 Say it out loud</button>` : ""}
+      ${S.sample ? `<button data-act="check">Check my version</button>` : ""}
+    </div>
+    <div class="panel"><p class="eyebrow">Tick what you covered</p>
+      ${m.points.map((p, i) => `<label class="check" for="pt${i}"><input type="checkbox" id="pt${i}"><span>${esc(p)}</span></label>`).join("")}
+    </div>
+    <button class="primary" data-act="next">Done</button></div>`;
+  }
+  return `<div class="stage">${head}${steps}
+    <p class="eyebrow">Use it this week</p>
+    <h2>One way to bring it up</h2>
+    <div class="panel"><p style="font-size:1.1rem">“${esc(m.opener)}”</p>
+      <button data-act="copy">Copy opener</button></div>
+    <p class="muted">This comes back as a replay in ${INTERVALS[0]} day, then ${INTERVALS[1]} and ${INTERVALS[2]} days after that.</p>
+    <div class="row"><button data-act="used">I've used it</button><button class="primary" data-act="finish">Save and finish</button></div></div>`;
+}
+function feedbackHTML(fb) {
+  if (fb === "loading") return `<div class="panel"><p class="muted">Checking…</p></div>`;
+  if (fb.error) return `<div class="panel"><p class="muted">${esc(fb.error)}</p><ul class="points">${S.flow.m.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
+  return `<div class="panel">
+    ${(fb.got || []).length ? `<p class="eyebrow">You got</p><ul class="points">${fb.got.map(x => `<li class="fb-got">${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${(fb.missed || []).length ? `<p class="eyebrow">You missed</p><ul class="points">${fb.missed.map(x => `<li class="fb-miss">${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${fb.tip ? `<p>${esc(fb.tip)}</p>` : ""}</div>`;
+}
+
+function readInputs() {
+  const g = document.getElementById("guess"); if (g) S.flow.guess = g.value.trim();
+  const r = document.getElementById("retell"); if (r) S.flow.retell = r.value;
+}
+function bindFlow() {
+  document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, b));
+}
+async function act(a, btn) {
+  const f = S.flow, m = f.m;
+  readInputs();
+  if (a === "close") return closeFlow();
+  if (a === "next") { stopDictation(); f.step++; render(); window.scrollTo(0, 0); return; }
+  if (a === "gotit" || a === "missed") { markReplay(m, a === "gotit"); toast(a === "gotit" ? "Nice. It'll come back later." : "No problem. It'll come back tomorrow."); return closeFlow(); }
+  if (a === "used") { markUsed(m); if (f.mode !== "learn") return closeFlow(); return render(); }
+  if (a === "finish") { if (f.mode === "learn") markLearned(m, f.retell); toast("Saved"); return closeFlow(); }
+  if (a === "copy") {
+    try { await navigator.clipboard.writeText(m.opener); toast("Copied"); } catch (e) { toast("Couldn't copy. Select the text instead."); }
+    return;
+  }
+  if (a === "mic") return toggleDictation(btn);
+  if (a === "check") return checkRetell();
+}
+
+function stopDictation() { if (S.dictating && S.dictation) { S.dictation.stop().catch(() => {}); } S.dictating = false; }
+function toggleDictation(btn) {
+  const d = S.dictation; if (!d) return;
+  if (S.dictating) { stopDictation(); btn.setAttribute("aria-pressed", "false"); btn.textContent = "🎙 Say it out loud"; return; }
+  const ta = document.getElementById("retell");
+  const base = ta.value ? ta.value.replace(/\s*$/, " ") : "";
+  let finals = "";
+  S.dictating = true;
+  btn.setAttribute("aria-pressed", "true"); btn.textContent = "■ Stop";
+  if (!S._dictBound) {
+    S._dictBound = true;
+    d.onPartial(({ text }) => { const t = document.getElementById("retell"); if (t && S.dictating) t.value = S._dictBase + S._dictFinals + text; });
+    d.onFinal(({ text }) => { S._dictFinals += text + " "; const t = document.getElementById("retell"); if (t) { t.value = S._dictBase + S._dictFinals; S.flow && (S.flow.retell = t.value); } });
+    d.onState(({ state }) => {
+      if (state === "idle") { S.dictating = false; const b = document.querySelector('[data-act="mic"]'); if (b) { b.setAttribute("aria-pressed", "false"); b.textContent = "🎙 Say it out loud"; } }
+    });
+  }
+  S._dictBase = base; S._dictFinals = finals;
+  d.start().catch(err => {
+    S.dictating = false; btn.setAttribute("aria-pressed", "false"); btn.textContent = "🎙 Say it out loud";
+    if (err && err.code === "not_granted") { S.dictation = null; render(); toast("Microphone is off for this page. You can type instead."); }
+  });
+}
+
+async function checkRetell() {
+  const f = S.flow, m = f.m;
+  if (!f.retell.trim()) { toast("Tell it back first, then check it."); return; }
+  f.feedback = "loading"; render();
+  const prompt = `You are checking a learner's retelling of a short idea from a podcast clip, for a memory app.
+Speaker: ${EPISODES[m.ep].guest}.
+The idea: ${m.idea}
+Key points to look for: ${m.points.join("; ")}
+Learner's retelling: """${f.retell.slice(0, 2000)}"""
+Reply as JSON only: {"got": [short phrases for key points they captured], "missed": [short phrases for key points missing or wrong], "tip": "one friendly sentence on how to make the retelling punchier for a conversation"}. Use plain, warm language. Keep each phrase under 12 words.`;
+  try {
+    const out = await S.sample.json(prompt, { modelTier: "quick", cache: false });
+    f.feedback = { got: Array.isArray(out.got) ? out.got.map(String) : [], missed: Array.isArray(out.missed) ? out.missed.map(String) : [], tip: out.tip ? String(out.tip) : "" };
+  } catch (e) {
+    if (e && e.code === "not_granted") S.sample = null;
+    f.feedback = { error: "Couldn't check it automatically. Compare with the key points:" };
+  }
+  if (S.flow === f) render();
+}
+
+render();
+initStore();
+initExtras();
+</script>
+</body>
+</html>
