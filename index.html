@@ -77,6 +77,12 @@ nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: v
 }
 .card > div { min-width: 0; }
 .card .q { font-weight: 600; }
+.card { grid-template-columns: 56px 1fr auto; }
+svg.cover { width: 56px; height: 56px; border-radius: 12px; display: block; }
+svg.cover-big { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r); display: block; }
+.filter { display: flex; flex-direction: column; gap: 8px; }
+select { appearance: none; -webkit-appearance: none; width: 100%; font: 600 15px/1.2 var(--body); color: var(--fg); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a9fa8' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center; border: 1px solid var(--line); border-radius: 12px; padding: 13px 40px 13px 14px; }
+select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .mono { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--display); color: #0d0f12; }
 .chip { font: 600 11px/1 var(--body); padding: 6px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
@@ -126,99 +132,208 @@ ul.points { margin: 0; padding-left: 18px; display: flex; flex-direction: column
 <div class="toast" id="toast" hidden></div>
 
 <script>
+const CATEGORIES = {
+  conversation:  { name: "Conversation & charisma", hue: [38, 18] },
+  people:        { name: "Reading & persuading people", hue: [12, 340] },
+  relationships: { name: "Love & relationships", hue: [345, 300] },
+  habits:        { name: "Habits & motivation", hue: [150, 190] },
+  mind:          { name: "Focus, stress & your brain", hue: [195, 230] },
+  meaning:       { name: "Life & meaning", hue: [48, 90] },
+  ai:            { name: "AI & the future", hue: [265, 220] }
+};
+
 const EPISODES = {
-  oz: { guest: "Oz Pearlman", role: "Mentalist", vid: "4qfxHfBJ3Mw", initials: "OP", color: "#f0b44c",
-        title: "This Small Mistake Makes People Dislike You!" },
-  jp: { guest: "Jordan Peterson", role: "Clinical psychologist", vid: "IRCZ1Mt2a8M", initials: "JP", color: "#8fb8de",
-        title: "STOP WASTING YOUR LIFE!" },
-  ns: { guest: "Nate Soares", role: "AI safety researcher", vid: "RYn8d5hmKgw", initials: "NS", color: "#c9a3e6",
-        title: "They Hid The 60-Page AI Report!" }
+  oz: { guest: "Oz Pearlman", role: "Mentalist", vid: "4qfxHfBJ3Mw", initials: "OP", color: "#f0b44c" },
+  jp: { guest: "Jordan Peterson", role: "Clinical psychologist", vid: "IRCZ1Mt2a8M", initials: "JP", color: "#8fb8de" },
+  ns: { guest: "Nate Soares", role: "AI safety researcher", vid: "RYn8d5hmKgw", initials: "NS", color: "#c9a3e6" },
+  ve: { guest: "Vanessa Van Edwards", role: "Behavioural researcher", vid: "q2cg1gEYWJQ", initials: "VE", color: "#f29a7c" },
+  jf: { guest: "Jefferson Fisher", role: "Trial lawyer, communication coach", vid: "ZPVdK9v0CK8", initials: "JF", color: "#e6c27a" },
+  jc: { guest: "James Clear", role: "Author of Atomic Habits", vid: "rtufWBLOXgw", initials: "JC", color: "#86d1a8" },
+  sy: { guest: "Dr Sahar Yousef", role: "Cognitive neuroscientist", vid: "yePLuwL3FbM", initials: "SY", color: "#7fc4e0" },
+  ck: { guest: "Dr Christopher Kerr", role: "Hospice doctor", vid: "GlaSnROMqRY", initials: "CK", color: "#d9cf86" },
+  ah: { guest: "Andrew Huberman", role: "Neuroscientist", vid: "MGxcosNuC8k", initials: "AH", color: "#9fb6f0" }
 };
 
 const MOMENTS = [
-  { id: "oz-names", ep: "oz", start: 3108, end: 3240,
-    q: "Why do you forget someone's name seconds after hearing it, and what fixes it?",
+  /* ---------- Conversation & charisma ---------- */
+  { id: "ve-highlight", ep: "ve", cat: "conversation", start: 567, end: 641, tag: "Kill small talk",
+    q: "What's the one question that kills small talk the moment you ask it?",
+    idea: "In speed-networking experiments with 500 people, the best opener was \"What was the highlight of your day?\" It replaces \"How are you?\", knocks people off autopilot, isn't too deep, and makes their brain search for something good. Runners-up were \"Working on anything exciting?\" and \"Any fun plans coming up?\" Fact questions like \"Where are you from?\" are dead ends.",
+    line: "Swap \"How are you?\" for \"What was the highlight of your day?\"",
+    opener: "Can I try something? What was the highlight of your day so far?",
+    points: ["\"What was the highlight of your day?\" beat every other opener", "It breaks autopilot without being too deep", "Fact questions are dead ends"] },
+  { id: "oz-names", ep: "oz", cat: "conversation", start: 3108, end: 3240, tag: "Never forget a name",
+    q: "Why do you forget names the second you hear them, and how do you never do it again?",
     idea: "It isn't a memory problem. You were busy planning what to say, so you never really heard the name. Oz uses \"listen, repeat, reply\", borrowed from lather, rinse, repeat: actually listen, say their name back straight away, then attach a hook. The hook can be how it's spelled, something they're wearing, or someone you already know with that name.",
     line: "Listen, repeat, reply. You didn't forget their name. You never heard it.",
     opener: "Apparently most of us forget names because we never actually listened to them in the first place.",
     points: ["It's a listening problem, not a memory problem", "Repeat the name back straight away", "Add a hook: spelling, something visual, or a person you know with that name"] },
-  { id: "oz-spielberg", ep: "oz", start: 2515, end: 2618,
-    q: "Oz finally met Steven Spielberg. Why did he end up asking him zero questions?",
-    idea: "Spielberg spent the whole conversation firing questions at Oz about his life. Oz's takeaway: the most interesting person in the room tends to be the most interested one. Give full attention, and skip \"what do you do?\" for a question that knocks people off autopilot.",
+  { id: "oz-spielberg", ep: "oz", cat: "conversation", start: 2515, end: 2618, tag: "Be unforgettable",
+    q: "Want to be the person everyone remembers? Do what Spielberg did to a mentalist.",
+    idea: "When Oz finally met Steven Spielberg, he didn't get to ask a single question. Spielberg spent the whole conversation asking Oz about his life. Oz's takeaway: the most interesting person in the room is usually the most interested one. Give full attention, and skip \"what do you do?\" for a question that knocks people off autopilot.",
     line: "The most interesting person in the room is the most interested one.",
     opener: "Do you know what happened when a mentalist finally met Steven Spielberg?",
     points: ["Spielberg kept asking Oz about himself", "Being interested beats being interesting", "Ask questions people haven't heard before, not \"what do you do?\""] },
-  { id: "oz-lucky", ep: "oz", start: 447, end: 532,
-    q: "How did a 14-year-old magician get any restaurant table to say yes in under 10 seconds?",
-    idea: "He never asked \"Do you want to see a trick?\", which invites a no. He opened with an upbeat question that can't be answered yes or no (\"Did you hear why it's your lucky night?\"), then said the owner brought him in as a treat. That gave him social proof and showed it was free, so there was nowhere to say no.",
+  { id: "oz-notes", ep: "oz", cat: "conversation", start: 1273, end: 1351, tag: "The memory trick",
+    q: "What tiny habit makes people feel like you're magic years after you meet them?",
+    idea: "Right after meeting people, Oz logs names, kids, favourite things and funny moments in his phone. Bringing a detail up later feels like magic to the other person. The longer the gap, the bigger the effect: a favourite colour mentioned the next day is nothing, but two years later it's unforgettable.",
+    line: "A remembered detail is a coupon that gets more valuable the longer you hold it.",
+    opener: "Here's something that works better than a compliment: remember something small, then bring it up months later.",
+    points: ["Write details down immediately", "Small personal details matter most", "The longer you wait, the bigger the effect"] },
+  { id: "ve-talk", ep: "ve", cat: "conversation", start: 2739, end: 2795, tag: "Do you talk too much?",
+    q: "Do you talk too much? Two signs that give you away.",
+    idea: "A natural speaking turn is about 15 to 45 seconds, so record yourself on a call and time your turns. Then watch the other person: if their mouth opens as if to speak, which Van Edwards calls \"the open fish\", they want a turn. In one survey she cites, 95% of people had worked with someone who talks too much.",
+    line: "If their mouth opens, it's their turn.",
+    opener: "Apparently there's a tell for when you're talking too much. People do an \"open fish\" face.",
+    points: ["A good turn is 15 to 45 seconds", "Time yourself on recorded calls", "An opening mouth means they want a turn"] },
+  { id: "ve-voice", ep: "ve", cat: "conversation", start: 2596, end: 2640, tag: "Voice notes",
+    q: "Are your voice notes quietly making you worse at real conversation?",
+    idea: "A voice note is a monologue, not a conversation. Nobody can jump in, you talk for as long as you like, and the listener is usually multitasking. Van Edwards argues this weakens the back-and-forth \"muscle\", which is why live conversation then feels harder.",
+    line: "A voice note isn't a conversation. It's a monologue.",
+    opener: "Hot take I heard: voice notes are the most selfish form of conversation.",
+    points: ["No back-and-forth", "You talk as long as you like", "Real conversation starts to feel harder"] },
+
+  /* ---------- Reading & persuading people ---------- */
+  { id: "oz-lucky", ep: "oz", cat: "people", start: 447, end: 532, tag: "No way to say no",
+    q: "How do you get a stranger to say yes before they've even thought about it?",
+    idea: "As a 14-year-old restaurant magician, Oz never asked \"Do you want to see a trick?\", which invites a no. He opened with an upbeat question that can't be answered yes or no (\"Did you hear why it's your lucky night?\"), then said the owner brought him in as a treat. That gave him social proof and showed it was free, so there was nowhere to say no.",
     line: "Ask an open, positive question and leave no place to say no.",
     opener: "Want to hear the line a mentalist used as a teenager to get every table to let him perform?",
     points: ["An open, positive question, not yes or no", "\"The owner brought me in\" gives social proof", "\"As a treat\" removes the worry about paying"] },
-  { id: "oz-notes", ep: "oz", start: 1273, end: 1351,
-    q: "Why does a mentalist write down everything about everyone he meets, straight after every show?",
-    idea: "Right after meeting people, Oz logs names, kids, favourite things and funny moments in his phone. Bringing a detail up later feels like magic to the other person. The longer the gap, the more impressive it is: a favourite colour mentioned the next day is nothing, but two years later it's unforgettable.",
-    line: "A remembered detail is a coupon that gets more valuable the longer you hold it.",
-    opener: "Here's something that works better than a compliment: remember something small, then bring it up months later.",
-    points: ["Write details down immediately", "Small personal details matter most", "The longer you wait, the more impressive it is"] },
-  { id: "oz-tomorrow", ep: "oz", start: 2037, end: 2105,
-    q: "What's a 24-hour trick for doing the thing you're dreading right now?",
-    idea: "Rate how much you dread the task from 1 to 10, then do it. Set an alarm for 24 hours later and rate it again. It's almost always close to nothing. Once you've proved that to yourself a few times, you can skip ahead: \"I'll feel nothing about this tomorrow, so I'll do it now.\"",
-    line: "Ask how you'll feel about it tomorrow. Usually, nothing.",
-    opener: "I've been trying a procrastination trick: rate your dread, do the thing, then rate it again the next day.",
-    points: ["Rate the dread before", "Set an alarm 24 hours later and rate again", "It's usually near zero, so do it now"] },
-  { id: "oz-lies", ep: "oz", start: 839, end: 923,
-    q: "What's the only reliable way to tell if someone you know is lying?",
+  { id: "oz-lies", ep: "oz", cat: "people", start: 839, end: 923, tag: "Spot a lie",
+    q: "How can you tell when someone close to you is lying?",
     idea: "A lie detector starts by recording how you look when you tell the truth. Do the same with people you see often. Notice how much detail they normally give, their pace and their rhythm, then watch for changes from their own baseline. There's no universal tell, and it barely works on strangers.",
     line: "Learn what their truth looks like first. A lie shows up as a change.",
     opener: "Did you know lie detectors don't look for a lying sign? They compare you to your own truth.",
     points: ["Learn their baseline when they're honest", "Watch detail level, pace and rhythm", "Works with people you know, not strangers"] },
 
-  { id: "jp-vacuum", ep: "jp", start: 631, end: 690,
-    q: "A man's first therapy task was to vacuum his room. Why did it take him over a week?",
-    idea: "He got the vacuum as far as his doorway, then stepped over it for a whole week. Peterson still counted it as progress, since he got it out of the closet. His rule: if someone can't do a step, make the step smaller until they will, however small that is.",
-    line: "Make the task small enough that you'll actually do it.",
-    opener: "There's a great Jordan Peterson story about a guy who couldn't get a vacuum cleaner into his own room.",
-    points: ["Left the vacuum at the door for a week", "That still counts as a first step", "Shrink the task until it actually gets done"] },
-  { id: "jp-cards", ep: "jp", start: 1282, end: 1381,
-    q: "When someone you love is upset, why is jumping in with a fix usually wrong?",
+  /* ---------- Love & relationships ---------- */
+  { id: "jf-repair", ep: "jf", cat: "relationships", start: 3651, end: 3744, tag: "100 small moments",
+    q: "What really breaks your relationships? Hint: it's never one big thing.",
+    idea: "Relationships rarely end from one big failure. They end from a hundred small moments where repair could have happened and didn't: a withheld sorry, a feeling called stupid. Validation is repair, not weakness. Try \"I can see why you'd feel that way.\"",
+    line: "It's the hundred small repairs you skip, not one big failure.",
+    opener: "A lawyer who deals with conflict all day said relationships end from a hundred tiny unrepaired moments, not one big one.",
+    points: ["Many small missed repairs, not one failure", "Validating a feeling is repair, not weakness", "Repair quickly, even when it feels small"] },
+  { id: "jp-cards", ep: "jp", cat: "relationships", start: 1282, end: 1381, tag: "Don't fix yet",
+    q: "When someone you love is upset, why does jumping in to fix it make things worse?",
     idea: "Being upset often starts as a vague sense that something's wrong. Let them lay out everything that might be wrong, even the parts about you. Once it's all out, most of the worries fall away on their own and you can both spot the real problem. Fix too early and you're probably fixing the wrong thing.",
     line: "Listen until the real problem shows up. Fix too early and you fix the wrong thing.",
     opener: "I heard a good point: once you've named a problem properly, you've solved most of it.",
     points: ["Let them lay all the cards on the table", "Most worries drop away once they're said out loud", "Fixing early means fixing the wrong problem"] },
-  { id: "jp-conflict", ep: "jp", start: 2330, end: 2392,
-    q: "Why would someone who hates conflict choose to have the argument now?",
+  { id: "jf-right", ep: "jf", cat: "relationships", start: 390, end: 450, tag: "You don't have to reply",
+    q: "Feel like you have to win every argument? Here's the freedom in not even replying.",
+    idea: "Being right is overrated. You don't have to agree with someone to understand them, and you don't owe an opinion back. If they talk fast, you can talk slow. Realising you control whether and how you respond is how you take the wheel back.",
+    line: "I don't need to agree with you to understand you.",
+    opener: "Something that stuck with me: you don't actually have to respond to everything someone says.",
+    points: ["Being right is overrated", "Understanding isn't agreeing", "You choose whether and how to respond"] },
+  { id: "jp-conflict", ep: "jp", cat: "relationships", start: 2330, end: 2392, tag: "Conflict delayed",
+    q: "Avoiding an argument right now? Here's why it'll cost you more later.",
     idea: "Peterson calls himself very agreeable, but he still raises problems early, because conflict delayed is conflict multiplied. Put it on the table, work it through to the bottom, fix it and move on, so you don't have the same fight again. You can still agree on a good time to have it.",
     line: "Conflict delayed is conflict multiplied.",
     opener: "Do you deal with things straight away or let them sit? Someone put it as: conflict delayed is conflict multiplied.",
     points: ["Agreeable people still need to raise problems", "Delayed conflict grows", "Fix it fully so you don't fight about it again"] },
-  { id: "jp-script", ep: "jp", start: 3001, end: 3086,
-    q: "Your partner says \"that really bothered me\". What one question turns it into a fix?",
+  { id: "jp-script", ep: "jp", cat: "relationships", start: 3001, end: 3086, tag: "The one question",
+    q: "After a row, what one question stops the same fight happening again?",
     idea: "Ask: \"If I'd said what you wanted in that moment, what would I have said?\" Then say it, even if it feels fake the first time. Now you both have a script for next time, and it gets better with practice. The same rule works at work: bring your boss a solution, not just a problem.",
     line: "Ask what they wish you'd said, then say it.",
     opener: "Here's a question that defuses arguments: what would you have wanted me to say?",
     points: ["Ask what they wanted you to say", "Actually say it back", "It's clumsy at first and improves with practice"] },
+  { id: "jf-grief", ep: "jf", cat: "relationships", start: 8218, end: 8330, tag: "Say this instead",
+    q: "Why is \"let me know if you need anything\" the wrong thing to say to someone who's hurting?",
+    idea: "It hands a grieving person a chore: they have to work out what they need, then reach out and ask. Almost nobody ever does. It makes things easier for you and harder for them. Offer something specific instead, such as dropping food round on a set day (that example is ours, not his).",
+    line: "Don't make a hurting person do the asking.",
+    opener: "Has anyone who said \"let me know if you need anything\" ever actually been asked? Apparently almost never.",
+    points: ["It gives a grieving person a chore", "People almost never take you up on it", "Offer something specific instead"] },
 
-  { id: "ns-bridge", ep: "ns", start: 308, end: 355,
-    q: "AI experts argue whether the risk is 30% or 90%. Why does that argument barely matter?",
-    idea: "Soares compares it to engineers arguing over whether a bridge has a 30% or 90% chance of collapsing. They disagree on the number, but both numbers point to the same action: close the bridge.",
+  /* ---------- Habits & motivation ---------- */
+  { id: "jc-two", ep: "jc", cat: "habits", start: 844, end: 930, tag: "The 2-minute rule",
+    q: "Can't stick to a habit? You're probably making it too big. Here's how small.",
+    idea: "The two-minute rule: shrink any habit to something that takes two minutes. \"Read 30 books a year\" becomes \"read one page\". One man went to the gym for six weeks but never stayed longer than five minutes. He was mastering showing up. A habit has to be established before it can be improved.",
+    line: "A habit has to exist before it can be improved.",
+    opener: "Someone went to the gym for six weeks and never stayed more than five minutes. On purpose.",
+    points: ["Shrink the habit to two minutes", "Master showing up first", "Improve it only once it exists"] },
+  { id: "jc-hats", ep: "jc", cat: "habits", start: 1160, end: 1229, tag: "Hat, haircut, tattoo",
+    q: "Stuck on a decision? Ask yourself: is it a hat, a haircut or a tattoo?",
+    idea: "Hats are easy to undo, so decide fast and learn. Haircuts you live with for a month or two, which is still fine. Tattoos are permanent, so think hard. Most decisions are hats and haircuts, but we treat them like tattoos.",
+    line: "Most decisions are hats and haircuts. We treat them like tattoos.",
+    opener: "Next time you can't decide, ask: is this a hat, a haircut or a tattoo?",
+    points: ["Hats: reversible, so move fast", "Haircuts: live with it for a while, still fine", "Tattoos: permanent, think carefully"] },
+  { id: "jc-stack", ep: "jc", cat: "habits", start: 6030, end: 6125, tag: "Habit stacking",
+    q: "Want a new habit to stick without willpower? Hook it onto one you already do.",
+    idea: "Habit stacking, an idea from Stanford's BJ Fogg: \"After I make my morning coffee, I will meditate for 60 seconds.\" Once that sticks, chain more on. One reader checked his budget every time he made a protein shake.",
+    line: "After I [what I already do], I will [new habit].",
+    opener: "Have you heard of habit stacking? You glue a new habit onto something you already do every day.",
+    points: ["Pick a habit you already do daily", "\"After I ___, I will ___\"", "Chain more habits on once it sticks"] },
+  { id: "oz-tomorrow", ep: "oz", cat: "habits", start: 2037, end: 2105, tag: "The 24-hour trick",
+    q: "Dreading a call or a hard conversation? Try this 24-hour trick on yourself.",
+    idea: "Rate how much you dread the task from 1 to 10, then do it. Set an alarm for 24 hours later and rate it again. It's almost always close to nothing. Once you've proved that to yourself a few times, you can skip ahead: \"I'll feel nothing about this tomorrow, so I'll do it now.\"",
+    line: "Ask how you'll feel about it tomorrow. Usually, nothing.",
+    opener: "I've been trying a procrastination trick: rate your dread, do the thing, then rate it again the next day.",
+    points: ["Rate the dread before", "Set an alarm 24 hours later and rate again", "It's usually near zero, so do it now"] },
+  { id: "jp-vacuum", ep: "jp", cat: "habits", start: 631, end: 690, tag: "Make it smaller",
+    q: "Can't make yourself start? Here's how small your first step should really be.",
+    idea: "One of Peterson's clients got the vacuum as far as his bedroom door, then stepped over it for a whole week. Peterson still counted it as progress, since it was out of the closet. His rule: if you can't do a step, make the step smaller until you will, however small that is.",
+    line: "Make the task small enough that you'll actually do it.",
+    opener: "There's a great Jordan Peterson story about a guy who couldn't get a vacuum cleaner into his own room.",
+    points: ["Left the vacuum at the door for a week", "That still counts as a first step", "Shrink the task until it actually gets done"] },
+
+  /* ---------- Focus, stress & your brain ---------- */
+  { id: "sy-gray", ep: "sy", cat: "mind", start: 2706, end: 2810, tag: "An hour back",
+    q: "Want an hour of your day back? Change one setting on your phone.",
+    idea: "Turn your phone to grayscale. Yousef says that in her lab, working professionals who kept their phones grey for three weeks spent about an hour less on them each day, seven hours a week. Colourful default settings are built to keep you engaged, not to help you.",
+    line: "You are better than the default settings.",
+    opener: "Apparently putting your phone in black and white cuts about an hour a day of screen time.",
+    points: ["Switch the phone to grayscale", "About an hour less screen time a day in her study", "Defaults are designed for engagement"] },
+  { id: "sy-scroll", ep: "sy", cat: "mind", start: 2440, end: 2521, tag: "No bottom",
+    q: "Why can't you stop scrolling? Because they took away the bottom of the page.",
+    idea: "Early Instagram and YouTube had an end. You'd run out of posts and stop. Infinite scroll removed that natural stopping point. Yousef compares it to a buffet with a conveyor belt running straight into your mouth. If the feed won't stop, you have to build your own stopping point.",
+    line: "The feed has no bottom, so you have to make your own.",
+    opener: "Remember when you could actually reach the end of Instagram? That was a feature, not a bug.",
+    points: ["Feeds used to have an end", "Infinite scroll removed the stopping point", "You need your own stopping point"] },
+  { id: "ah-sigh", ep: "ah", cat: "mind", start: 3030, end: 3135, tag: "Calm in one breath",
+    q: "Stressed right now? Here's the fastest way to calm your body down.",
+    idea: "The physiological sigh: two breaths in through the nose, with the second short one on top of the first, then one long breath out. Your body does this on its own when stressed or falling asleep. Huberman explains that the double inhale reopens tiny air sacs in the lungs and the long exhale offloads carbon dioxide and slows the heart.",
+    line: "Two breaths in, one long breath out.",
+    caveat: "General wellbeing information, not medical advice.",
+    opener: "Want to know the quickest way to calm down that I've found? It's a specific kind of sigh.",
+    points: ["Double inhale, long exhale", "The body does it naturally when stressed", "The long exhale slows your heart rate"] },
+
+  /* ---------- Life & meaning ---------- */
+  { id: "ck-best", ep: "ck", cat: "meaning", start: 1351, end: 1439, tag: "What lasts",
+    q: "What will actually matter to you at the end of your life?",
+    idea: "We're bad at predicting what makes us happy. Promotions and achievements don't last. A hospice doctor who has interviewed about 1,500 dying people says that when they think of their best selves, it was never an achievement. It was being a son, a brother, a friend. We're defined by our relationships.",
+    line: "Your best self was never an achievement. It was being someone's friend.",
+    opener: "A doctor who's interviewed 1,500 dying people said nobody's best memory is an achievement.",
+    points: ["We misjudge what makes us happy", "Achievements don't last", "Relationships define us at the end"] },
+  { id: "ck-regret", ep: "ck", cat: "meaning", start: 1110, end: 1150, tag: "The regret myth",
+    q: "Do people really lie on their deathbed full of regrets?",
+    idea: "Kerr, a hospice doctor for nearly 30 years, says regret rarely comes up at the end. He questions the famous \"top regrets of the dying\" list because it came from conversations, not research. In his own studies, regrets mostly fall away, and people focus on others.",
+    line: "At the very end, regret mostly falls away.",
+    opener: "You know that famous list of deathbed regrets? A hospice doctor says he almost never hears them.",
+    points: ["Regret rarely comes up at the end", "The famous regrets list wasn't research", "People turn their focus to others"] },
+
+  /* ---------- AI & the future ---------- */
+  { id: "ns-bridge", ep: "ns", cat: "ai", start: 308, end: 355, tag: "30% or 90%?",
+    q: "30% or 90% chance AI wipes us out. Does the number even matter?",
+    idea: "Soares compares it to engineers arguing whether a bridge has a 30% or 90% chance of collapsing. They disagree on the number, but both numbers point to the same action: close the bridge.",
     line: "When experts argue 30% versus 90%, the news is that both think it's high.",
     opener: "If one engineer said 30% and another said 90% chance a bridge collapses, would you drive over it?",
     points: ["Experts disagree on the exact number", "The bridge analogy", "Both numbers lead to the same action"] },
-  { id: "ns-maths", ep: "ns", start: 661, end: 745,
-    q: "What does AI solving a 167-year-old maths problem have to do with your future?",
+  { id: "ns-maths", ep: "ns", cat: "ai", start: 661, end: 745, tag: "50 years in 3 months",
+    q: "AI just did 50 years of maths in 3 months. What happens next?",
     idea: "Soares says AI recently proved the Riemann hypothesis and produced roughly 50 years' worth of maths results in 3 months. His worry isn't the maths. If AI can do 50 years of AI research in 3 months, much more capable AIs could arrive much sooner than anyone planned for.",
     line: "What happens when AI does 50 years of AI research in 3 months?",
     caveat: "These are Soares's claims about very recent events. Check the latest before repeating them as fact.",
     opener: "Did you hear AI apparently cracked the Riemann hypothesis? The worry isn't really the maths.",
     points: ["A 167-year-old problem fell", "About 50 years of maths in 3 months", "AI research could speed up the same way"] },
-  { id: "ns-doubling", ep: "ns", start: 2334, end: 2414,
-    q: "What's scarier than exponential growth?",
+  { id: "ns-doubling", ep: "ns", cat: "ai", start: 2334, end: 2414, tag: "Beyond exponential",
+    q: "What's scarier than exponential?",
     idea: "Exponential growth doubles at a steady pace. If AIs help build the next AIs, each doubling could come faster than the last: a year, then 6 months, then 3 months, then 6 weeks. That's hyperbolic growth, the idea behind \"the singularity\", limited only by physics and hardware.",
     line: "Not just doubling: the time between doublings keeps halving.",
     opener: "Do you know the difference between exponential and hyperbolic growth? It's most of the AI debate in one idea.",
     points: ["Exponential means a steady doubling time", "Self-improvement shortens each doubling", "That's hyperbolic growth, capped by physics"] },
-  { id: "ns-wiki", ep: "ns", start: 3187, end: 3245,
-    q: "Who tries harder to get your attention: Wikipedia asking for $2, or AI companies warning you about AI?",
+  { id: "ns-wiki", ep: "ns", cat: "ai", start: 3187, end: 3245, tag: "Watch what they do",
+    q: "Wikipedia begs harder for $2 than AI labs warn you. Why?",
     idea: "Soares points out that AI bosses talk about the dangers in niche interviews, yet Wikipedia puts more effort into its donation banners than AI companies put into warning the public. His point: judge them by what they do, not what they say.",
     line: "Judge companies by what they do, not by what they say on podcasts.",
     opener: "Here's a comparison that stuck with me: Wikipedia tries harder to get your $2 than AI labs try to warn you.",
@@ -228,7 +343,10 @@ const MOMENTS = [
 const DAY = 86400000;
 const INTERVALS = [1, 5, 14]; // days until replay 1, 2, 3 (roughly day 2, 7 and 21)
 
-const S = { progress: {}, view: "today", flow: null, store: null, dictation: null, sample: null };
+const S = { progress: {}, view: "today", flow: null, store: null, dictation: null, sample: null, cat: "all" };
+try { S.cat = localStorage.getItem("moments-cat") || "all"; } catch (e) {}
+if (S.cat !== "all" && !CATEGORIES[S.cat]) S.cat = "all";
+function inCat(m) { return S.cat === "all" || m.cat === S.cat; }
 
 function fmt(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m + ":" + String(s).padStart(2, "0"); }
 function embed(m) {
@@ -286,10 +404,11 @@ function status(m) {
   return Date.now() >= p.due ? "due" : "waiting";
 }
 function todayPlan() {
-  const due = MOMENTS.filter(m => status(m) === "due");
+  const due = MOMENTS.filter(m => inCat(m) && status(m) === "due");
   const learnedToday = MOMENTS.filter(m => { const p = S.progress[m.id]; return p && p.learnedAt && startOfDay(p.learnedAt) === startOfDay(Date.now()); }).length;
-  // take new moments round-robin across guests so a day mixes voices
-  const byEp = Object.keys(EPISODES).map(k => MOMENTS.filter(m => m.ep === k && status(m) === "new"));
+  // take new moments round-robin across topics (or across guests within one topic) so a day mixes things up
+  const keys = S.cat === "all" ? Object.keys(CATEGORIES) : Object.keys(EPISODES);
+  const byEp = keys.map(k => MOMENTS.filter(m => inCat(m) && (S.cat === "all" ? m.cat === k : m.ep === k) && status(m) === "new"));
   const mixed = [];
   for (let i = 0; byEp.some(l => l[i]); i++) byEp.forEach(l => l[i] && mixed.push(l[i]));
   const fresh = mixed.slice(0, Math.max(0, 3 - learnedToday));
@@ -318,9 +437,31 @@ function markUsed(m) {
 
 /* ---------- rendering ---------- */
 function mono(ep, big) { const e = EPISODES[ep]; return `<div class="mono" style="background:${e.color}" aria-hidden="true">${e.initials}</div>`; }
+/* Original cover art, generated from each moment's id and topic. No photos or YouTube thumbnails. */
+function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+function cover(m, big) {
+  const c = CATEGORIES[m.cat], e = EPISODES[m.ep], r = seeded(m.id);
+  const [h1, h2] = c.hue, W = 320, H = big ? 180 : 320;
+  const cx = 60 + r() * 200, cy = 30 + r() * (H - 60), rad = 50 + r() * 70;
+  let shapes = "";
+  const rings = 3 + Math.floor(r() * 4);
+  for (let i = 0; i < rings; i++) shapes += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(rad + i * (14 + r() * 10)).toFixed(1)}" fill="none" stroke="hsl(${h1} 85% 70% / ${(0.55 - i * 0.08).toFixed(2)})" stroke-width="${(1.5 + r() * 2.5).toFixed(1)}"/>`;
+  shapes += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(rad * 0.45).toFixed(1)}" fill="hsl(${h1} 85% 62%)" opacity=".9"/>`;
+  const lines = 2 + Math.floor(r() * 3);
+  for (let i = 0; i < lines; i++) { const y = r() * H; shapes += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${(y + (r() - 0.5) * 120).toFixed(1)}" stroke="hsl(${h2} 70% 75% / .25)" stroke-width="1"/>`; }
+  const gid = "g" + m.id.replace(/[^a-z0-9]/gi, "");
+  const text = big ? `<text x="18" y="${H - 22}" font-family="Archivo, Arial Narrow, sans-serif" font-stretch="75%" font-weight="800" font-size="30" fill="#fff">${esc(m.tag)}</text>
+      <text x="18" y="28" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="10" letter-spacing="1.5" fill="#ffffffb3">${esc(c.name.toUpperCase())}</text>
+      <text x="${W - 18}" y="28" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="10" fill="#ffffffb3">${esc(e.guest)}</text>` :
+      `<text x="22" y="${H - 26}" font-family="Archivo, Arial Narrow, sans-serif" font-weight="800" font-size="64" fill="#fff">${e.initials}</text>`;
+  return `<svg class="${big ? "cover-big" : "cover"}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.tag)}" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="${gid}${big ? "b" : "s"}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h1} 55% 26%)"/><stop offset="1" stop-color="hsl(${h2} 60% 11%)"/></linearGradient><linearGradient id="${gid}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#${gid}${big ? "b" : "s"})"/>${shapes}
+    ${big ? `<rect y="${H - 70}" width="${W}" height="70" fill="url(#${gid}f)"/>` : ""}${text}</svg>`;
+}
 function cardHTML(m, chip) {
   const e = EPISODES[m.ep];
-  return `<button class="card" data-open="${m.id}">${mono(m.ep)}<div><div class="q">${esc(m.q)}</div><div class="meta">${esc(e.guest)} · ${fmt(m.end - m.start)} clip</div></div>${chip}</button>`;
+  return `<button class="card" data-open="${m.id}">${cover(m, false)}<div><div class="q">${esc(m.q)}</div><div class="meta">${esc(e.guest)} · ${fmt(m.end - m.start)} clip</div></div>${chip}</button>`;
 }
 function chipFor(m) {
   const s = status(m), p = S.progress[m.id] || {};
@@ -346,12 +487,12 @@ function render() {
         <div class="list">${plan.due.map(m => cardHTML(m, chipFor(m))).join("")}</div>` : ""}
       ${plan.fresh.length ? `<div class="section-label"><h3>New today</h3><span class="muted">${plan.fresh.length} of 3</span></div>
         <div class="list">${plan.fresh.map(m => cardHTML(m, chipFor(m))).join("")}</div>` : ""}
-      ${empty ? `<div class="panel"><h3>You're done for today</h3><p class="muted">Come back tomorrow for replays and new moments. Used something in a conversation? Log it from the Library.</p></div>` : ""}`;
+      ${empty ? `<div class="panel"><h3>${S.cat === "all" ? "You're done for today" : "Nothing new in this topic today"}</h3><p class="muted">Come back tomorrow for replays and new moments. Used something in a conversation? Log it from the Library.</p></div>` : ""}`;
   } else {
-    body = Object.keys(EPISODES).map(k => {
-      const e = EPISODES[k];
-      return `<div class="section-label"><h3>${esc(e.guest)}</h3><a class="muted" href="https://www.youtube.com/watch?v=${e.vid}" target="_blank" rel="noopener">Full episode</a></div>
-        <div class="list">${MOMENTS.filter(m => m.ep === k).map(m => cardHTML(m, chipFor(m))).join("")}</div>`;
+    body = Object.keys(CATEGORIES).filter(k => S.cat === "all" || k === S.cat).map(k => {
+      const list = MOMENTS.filter(m => m.cat === k);
+      return `<div class="section-label"><h3>${esc(CATEGORIES[k].name)}</h3><span class="muted">${list.length}</span></div>
+        <div class="list">${list.map(m => cardHTML(m, chipFor(m))).join("")}</div>`;
     }).join("");
   }
   app.innerHTML = `
@@ -369,9 +510,16 @@ function render() {
       <button role="tab" aria-selected="${S.view === "today"}" data-view="today">Today</button>
       <button role="tab" aria-selected="${S.view === "library"}" data-view="library">Library</button>
     </nav>
+    <div class="filter"><label class="eyebrow" for="cat">Topic</label>
+      <select id="cat">
+        <option value="all"${S.cat === "all" ? " selected" : ""}>All topics (${MOMENTS.length})</option>
+        ${Object.entries(CATEGORIES).map(([k, c]) => `<option value="${k}"${S.cat === k ? " selected" : ""}>${esc(c.name)} (${MOMENTS.filter(m => m.cat === k).length})</option>`).join("")}
+      </select></div>
     ${body}
     ${S.store ? "" : `<p class="muted" style="font-size:12px">Progress is saved in this browser only.</p>`}`;
   app.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); });
+  const sel = document.getElementById("cat");
+  if (sel) sel.onchange = () => { S.cat = sel.value; try { localStorage.setItem("moments-cat", S.cat); } catch (e) {} render(); };
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openMoment(b.dataset.open));
 }
 
@@ -390,6 +538,7 @@ function flowHTML() {
 
   if (mode === "replay") {
     if (step === 0) return `<div class="stage">${head}
+      ${cover(m, true)}
       <p class="eyebrow">Say the answer out loud before you reveal it</p>
       <p class="question">${esc(m.q)}</p>
       <button class="primary" data-act="next">Reveal</button></div>`;
@@ -404,6 +553,7 @@ function flowHTML() {
 
   const steps = `<div class="steps" aria-hidden="true">${[0,1,2,3,4].map(i => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
   if (step === 0) return `<div class="stage">${head}${steps}
+    ${cover(m, true)}
     <p class="question">${esc(m.q)}</p>
     <label class="eyebrow" for="guess">Your guess first, even if it's wrong</label>
     <textarea id="guess" style="min-height:80px" placeholder="Type a quick guess…">${esc(S.flow.guess)}</textarea>

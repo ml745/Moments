@@ -13,3 +13,5 @@ Each moment runs in five steps:
 Replays come back after 1, 5 and 14 days. Progress is saved in the browser on each device.
 
 The clips are embedded from YouTube. The summaries are written in our own words.
+
+Pick a topic from the dropdown to filter both the daily picks and the library. Cover images are drawn by the page itself (generated shapes in each topic's colours), so there are no copied thumbnails.
