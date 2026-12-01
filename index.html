@@ -4,396 +4,278 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#0d0f12">
+<meta name="theme-color" content="#0c0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Moments</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: one narrow phone column, a "studio at night" look: dark ground, warm key light on the one thing to do next. */
+/* "Studio at night": dark ground, one warm key light on the next thing to do.
+   Content sits on raised sheets over topic-coloured art; one action per screen, thumb-reachable at the bottom. */
 :root {
   color-scheme: dark;
-  --bg: #0d0f12;
-  --surface: #161a1f;
-  --surface-2: #1e232a;
-  --line: #2a3038;
-  --fg: #eceae4;
-  --muted: #9a9fa8;
-  --accent: #f0b44c;      /* key light */
-  --accent-ink: #1a1307;
-  --good: #7fcf9a;
-  --warn: #e98b6d;
+  --bg: #0c0d10;
+  --surface: #15171c;
+  --surface-2: #1d2027;
+  --line: #2a2e37;
+  --fg: #f1efe9;
+  --muted: #9ca1ab;
+  --accent: #f3b54a;
+  --accent-ink: #1b1306;
+  --good: #7fd39e;
+  --warn: #ef8f6f;
   --display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r: 14px;
+  --r: 18px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
 }
-* { box-sizing: border-box; }
-:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-img, iframe { max-width: 100%; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-.video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; background: #000; border: 1px solid var(--line); }
-.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-label.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
-label.check input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+html { background: var(--bg); }
 body {
-  margin: 0;
-  background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 48px;
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) max(16px, env(safe-area-inset-right, 0px)) calc(110px + var(--safe-b)) max(16px, env(safe-area-inset-left, 0px));
 }
 .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
-h1, h2, h3 { font-family: var(--display); font-stretch: 75%; line-height: 1.08; margin: 0; text-wrap: balance; }
-h1 { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.01em; }
-h2 { font-size: 1.55rem; font-weight: 750; }
-h3 { font-size: 1.15rem; font-weight: 700; }
+h1, h2, h3 { font-family: var(--display); font-stretch: 75%; line-height: 1.05; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.2rem; font-weight: 850; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 750; }
 p { margin: 0; }
-.eyebrow { font: 600 11px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.eyebrow { font: 700 11px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .muted { color: var(--muted); }
+.small { font-size: 13px; }
+svg.i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+
 button, a.btn {
   font: 600 15px/1 var(--body); border: 1px solid var(--line); background: var(--surface-2); color: var(--fg);
-  border-radius: 999px; padding: 13px 18px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+  border-radius: 999px; padding: 15px 20px; min-height: 50px; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px; justify-content: center; transition: transform .12s ease, background .2s;
 }
-button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:active { transform: scale(.98); }
+button:focus-visible, a:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.ghost { background: transparent; }
+.ghost { background: transparent; border-color: transparent; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .row > * { flex: 1 1 auto; }
+.link { background: none; border: 0; padding: 6px 0; min-height: 0; color: var(--muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
-header { display: flex; flex-direction: column; gap: 8px; }
-.stats { display: flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-.stat b { font: 800 1.4rem/1 var(--display); font-stretch: 75%; display: block; }
+/* Home */
+.hello { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.streak { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-variant-numeric: tabular-nums; }
+.streak.on { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.stat b { font: 850 1.5rem/1 var(--display); font-stretch: 75%; display: block; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 12px; color: var(--muted); }
-
-nav.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
-nav.tabs button { border: 0; border-radius: 0; background: none; padding: 10px 4px; margin-right: 14px; color: var(--muted); border-bottom: 2px solid transparent; }
-nav.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
-
-.list { display: flex; flex-direction: column; gap: 10px; }
-.card {
-  display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; text-align: left;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; width: 100%;
-  font: inherit; color: inherit; line-height: 1.4;
-}
-.card > div { min-width: 0; }
-.card .q { font-weight: 600; }
-.card { grid-template-columns: 56px 1fr auto; }
-svg.cover { width: 56px; height: 56px; border-radius: 12px; display: block; }
-svg.cover-big { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r); display: block; }
-.filter { display: flex; flex-direction: column; gap: 8px; }
-select { appearance: none; -webkit-appearance: none; width: 100%; font: 600 15px/1.2 var(--body); color: var(--fg); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239a9fa8' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center; border: 1px solid var(--line); border-radius: 12px; padding: 13px 40px 13px 14px; }
-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.card .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.mono { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 800 15px/1 var(--display); color: #0d0f12; }
-.chip { font: 600 11px/1 var(--body); padding: 6px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.chip.due { color: var(--accent); border-color: var(--accent); }
-.chip.done { color: var(--good); border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+.daybar { display: flex; gap: 6px; }
+.daybar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.daybar i.on { background: var(--accent); }
 .section-label { display: flex; justify-content: space-between; align-items: baseline; }
+.list { display: flex; flex-direction: column; gap: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+select { appearance: none; -webkit-appearance: none; width: 100%; font: 600 15px/1.2 var(--body); color: var(--fg);
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239ca1ab' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 40px 14px 14px; min-height: 50px; }
+.filter { display: flex; flex-direction: column; gap: 8px; }
+
+/* Thumbnails: one bold hook, one big symbol, high contrast */
+.thumb { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r); overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; }
+.thumb::before { content: ""; position: absolute; inset: -20%; z-index: -1;
+  background: radial-gradient(40% 50% at 78% 45%, var(--glow), transparent 70%), radial-gradient(35% 45% at 10% 100%, rgb(0 0 0 / .45), transparent 70%); }
+.thumb .sym { position: absolute; right: 6%; top: 50%; transform: translateY(-50%) rotate(-6deg); width: 36%; aspect-ratio: 1; border-radius: 28%;
+  display: grid; place-items: center; background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .22); box-shadow: 0 20px 40px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .2); backdrop-filter: blur(6px); }
+.thumb .sym svg { width: 58%; height: 58%; stroke: #fff; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .3)); }
+.thumb .hook { position: absolute; left: 6%; bottom: 13%; width: 54%; font: 900 clamp(1.45rem, 7.4vw, 2.35rem)/.95 var(--display); font-stretch: 68%; text-transform: uppercase; letter-spacing: -0.005em; text-shadow: 0 2px 14px rgb(0 0 0 / .35); text-wrap: balance; }
+.thumb .hook em { font-style: normal; color: var(--hl); }
+.thumb .topic { position: absolute; left: 6%; top: 9%; font: 700 10px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.thumb .who { position: absolute; right: 4%; bottom: 7%; font: 600 11px/1 var(--body); padding: 6px 9px; border-radius: 999px; background: rgb(0 0 0 / .45); backdrop-filter: blur(6px); }
+.thumb.sm .hook { font-size: clamp(1rem, 4.6vw, 1.25rem); width: 58%; bottom: 12%; }
+.thumb.sm .topic, .thumb.sm .who { display: none; }
+
+.mcard { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; text-align: left; background: none; border: 0; padding: 0; min-height: 0; border-radius: var(--r); color: inherit; font: inherit; width: 100%; line-height: 1.35; }
+.mcard .q { font-weight: 650; font-size: 1.02rem; }
+.mcard .meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.grid2 .mcard .q { font-size: .92rem; }
+.chip { font: 700 11px/1 var(--body); padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.chip.due { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.chip.done { color: var(--good); border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+
+/* Bottom bars */
+.tabbar, .cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + var(--safe-b));
+  background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-top: 1px solid var(--line); }
+.tabbar > div, .cta > div { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+.tabbar button { flex: 1; flex-direction: column; gap: 4px; background: none; border: 0; min-height: 52px; padding: 6px; font-size: 11.5px; color: var(--muted); }
+.tabbar button svg.i { width: 22px; height: 22px; }
+.tabbar button[aria-current="page"] { color: var(--accent); }
+.cta button { flex: 1; }
 
 /* Moment flow */
 .stage { display: flex; flex-direction: column; gap: 18px; }
-.steps { display: flex; gap: 6px; }
-.steps i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
-.steps i.on { background: var(--accent); }
-.guest { display: flex; gap: 12px; align-items: center; }
-.guest .mono { width: 52px; height: 52px; font-size: 18px; }
-.question { font: 750 1.9rem/1.1 var(--display); font-stretch: 72%; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.line {
-  font: 700 1.5rem/1.2 var(--display); font-stretch: 78%;
-  border-left: 3px solid var(--accent); padding-left: 14px;
-}
-.caveat { font-size: 13px; color: var(--warn); }
-textarea {
-  width: 100%; min-height: 130px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--line);
-  border-radius: 10px; padding: 12px; font: 15px/1.5 var(--body);
-}
-.mic[aria-pressed="true"] { background: var(--warn); color: #1a0c07; border-color: var(--warn); }
-ul.points { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
-.fb-got { color: var(--good); }
-.fb-miss { color: var(--warn); }
 .top { display: flex; justify-content: space-between; align-items: center; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.top .ghost { padding-left: 0; }
+.steps { display: flex; gap: 5px; }
+.steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.steps i.on { background: var(--accent); }
+.guest { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.mono { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--display); color: #0c0d10; flex: none; }
+.question { font: 800 1.95rem/1.06 var(--display); font-stretch: 70%; text-wrap: balance; }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.line { font: 800 1.6rem/1.12 var(--display); font-stretch: 74%; border-left: 4px solid var(--accent); padding-left: 14px; text-wrap: balance; }
+.caveat { font-size: 13px; color: var(--warn); }
+.why { display: flex; gap: 12px; align-items: flex-start; }
+.why .badge { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); flex: none; }
+.ex { display: flex; flex-direction: column; gap: 10px; }
+.ex .item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 14px 16px; border-left: 4px solid var(--hl, var(--accent)); }
+.ex .item b { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+textarea { width: 100%; min-height: 120px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font: 16px/1.5 var(--body); }
+.mic[aria-pressed="true"] { background: var(--warn); color: #1a0c07; border-color: var(--warn); }
+label.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; padding: 4px 0; }
+label.check input { margin-top: 3px; accent-color: var(--accent); width: 20px; height: 20px; flex: none; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { justify-content: flex-start; text-align: left; border-radius: 14px; padding: 16px; line-height: 1.35; font-weight: 550; background: var(--surface); }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.opt.wrong { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--surface)); }
+.opt[disabled] { cursor: default; }
+.opt[disabled]:not(.right):not(.wrong) { opacity: .55; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--good); }
+.verdict.no { color: var(--warn); }
+details summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; padding: 10px 0; }
+details summary::-webkit-details-marker { display: none; }
+.video { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--line); margin-top: 8px; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + var(--safe-b)); z-index: 20; background: var(--fg); color: var(--bg); padding: 11px 18px; border-radius: 999px; font-weight: 650; font-size: 14px; white-space: nowrap; box-shadow: 0 10px 30px rgb(0 0 0 / .4); }
+
+/* Story player: our own narrated, animated version of each moment */
+.player { position: relative; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; isolation: isolate; color: #fff; background: linear-gradient(160deg, var(--c1), var(--c2)); user-select: none; -webkit-user-select: none; }
+.player .bg { position: absolute; inset: -30%; z-index: -1; background:
+  radial-gradient(30% 30% at 30% 30%, var(--glow), transparent 70%),
+  radial-gradient(25% 25% at 75% 70%, color-mix(in srgb, var(--glow) 60%, transparent), transparent 70%); }
+.player .bars { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; z-index: 3; }
+.player .bars i { flex: 1; height: 3px; border-radius: 2px; background: rgb(255 255 255 / .3); overflow: hidden; }
+.player .bars i b { display: block; height: 100%; width: 0; background: #fff; }
+.player .bars i.done b { width: 100%; }
+.player .head { position: absolute; top: 26px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 3; font: 600 12px/1 var(--body); opacity: .9; }
+.player .art { position: absolute; left: 50%; top: 28%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 30%; display: grid; place-items: center;
+  background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .25); box-shadow: 0 30px 60px rgb(0 0 0 / .35); }
+.player .art svg { width: 56%; height: 56%; stroke: #fff; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.player .art::after { content: ""; position: absolute; inset: -14%; border-radius: 34%; border: 1px solid rgb(255 255 255 / .18); }
+.player .cap { position: absolute; left: 18px; right: 18px; bottom: 74px; font: 800 clamp(1.3rem, 6vw, 1.75rem)/1.15 var(--display); font-stretch: 78%; text-wrap: balance; text-shadow: 0 2px 16px rgb(0 0 0 / .35); }
+.player .cap span { opacity: .38; transition: opacity .15s; }
+.player .cap span.on { opacity: 1; }
+.player .cap.static span { opacity: 1; }
+.player.first .cap { font-size: clamp(1.6rem, 7.6vw, 2.2rem); bottom: 80px; }
+.player.last .cap { color: var(--hl); }
+.player .ctrls { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; z-index: 3; }
+.player .ctrls button { min-height: 44px; width: 44px; padding: 0; border-radius: 50%; background: rgb(0 0 0 / .35); border: 1px solid rgb(255 255 255 / .2); color: #fff; backdrop-filter: blur(8px); }
+.player .tapl, .player .tapr { position: absolute; top: 40px; bottom: 64px; width: 35%; z-index: 2; background: none; border: 0; border-radius: 0; min-height: 0; padding: 0; }
+.player .tapl { left: 0; } .player .tapr { right: 0; }
+.player .start { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 24px; background: linear-gradient(transparent 30%, rgb(0 0 0 / .55)); border: 0; border-radius: 0; color: #fff; min-height: 0; }
+.player .start .big { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #111; box-shadow: 0 12px 40px rgb(0 0 0 / .4); margin-bottom: auto; margin-top: 30%; }
+.player .start .big svg { width: 32px; height: 32px; fill: #111; stroke: #111; margin-left: 4px; }
+.player .start .t { font: 800 1.45rem/1.1 var(--display); font-stretch: 75%; text-align: center; text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
-  .stage > * { animation: rise .35s ease both; }
-  @keyframes rise { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .player .bg { animation: drift 18s ease-in-out infinite alternate; }
+  .player .art { animation: float 6s ease-in-out infinite; }
+  .player .art.pop { animation: pop .6s cubic-bezier(.2, .9, .3, 1.3) both, float 6s ease-in-out .6s infinite; }
+  .player .cap.in { animation: capin .45s ease both; }
+  .stage > *, .wrap > * { animation: rise .35s ease both; }
+  @keyframes drift { from { transform: translate(0, 0) rotate(0); } to { transform: translate(6%, -5%) rotate(12deg); } }
+  @keyframes float { 0%, 100% { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -54%); } }
+  @keyframes pop { from { transform: translate(-50%, -50%) scale(.6) rotate(-10deg); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  @keyframes capin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: .3; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
 </style>
 </head>
 <body>
-<div class="wrap" id="app">
-  <header>
-    <span class="eyebrow">Your daily moments</span>
-    <h1>Moments</h1>
-    <p class="muted">Three short clips a day from experts on Diary of a CEO. Guess, watch, tell it back, use it.</p>
-  </header>
-  <p class="muted">Loading…</p>
-</div>
+<div class="wrap" id="app"><p class="muted">Loading…</p></div>
+<div id="bar"></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="data.js"></script>
+<script src="content.js"></script>
+<script src="icons.js"></script>
 <script>
-const CATEGORIES = {
-  conversation:  { name: "Conversation & charisma", hue: [38, 18] },
-  people:        { name: "Reading & persuading people", hue: [12, 340] },
-  relationships: { name: "Love & relationships", hue: [345, 300] },
-  habits:        { name: "Habits & motivation", hue: [150, 190] },
-  mind:          { name: "Focus, stress & your brain", hue: [195, 230] },
-  meaning:       { name: "Life & meaning", hue: [48, 90] },
-  ai:            { name: "AI & the future", hue: [265, 220] }
-};
-
-const EPISODES = {
-  oz: { guest: "Oz Pearlman", role: "Mentalist", vid: "4qfxHfBJ3Mw", initials: "OP", color: "#f0b44c" },
-  jp: { guest: "Jordan Peterson", role: "Clinical psychologist", vid: "IRCZ1Mt2a8M", initials: "JP", color: "#8fb8de" },
-  ns: { guest: "Nate Soares", role: "AI safety researcher", vid: "RYn8d5hmKgw", initials: "NS", color: "#c9a3e6" },
-  ve: { guest: "Vanessa Van Edwards", role: "Behavioural researcher", vid: "q2cg1gEYWJQ", initials: "VE", color: "#f29a7c" },
-  jf: { guest: "Jefferson Fisher", role: "Trial lawyer, communication coach", vid: "ZPVdK9v0CK8", initials: "JF", color: "#e6c27a" },
-  jc: { guest: "James Clear", role: "Author of Atomic Habits", vid: "rtufWBLOXgw", initials: "JC", color: "#86d1a8" },
-  sy: { guest: "Dr Sahar Yousef", role: "Cognitive neuroscientist", vid: "yePLuwL3FbM", initials: "SY", color: "#7fc4e0" },
-  ck: { guest: "Dr Christopher Kerr", role: "Hospice doctor", vid: "GlaSnROMqRY", initials: "CK", color: "#d9cf86" },
-  ah: { guest: "Andrew Huberman", role: "Neuroscientist", vid: "MGxcosNuC8k", initials: "AH", color: "#9fb6f0" }
-};
-
-const MOMENTS = [
-  /* ---------- Conversation & charisma ---------- */
-  { id: "ve-highlight", ep: "ve", cat: "conversation", start: 567, end: 641, tag: "Kill small talk",
-    q: "What's the one question that kills small talk the moment you ask it?",
-    idea: "In speed-networking experiments with 500 people, the best opener was \"What was the highlight of your day?\" It replaces \"How are you?\", knocks people off autopilot, isn't too deep, and makes their brain search for something good. Runners-up were \"Working on anything exciting?\" and \"Any fun plans coming up?\" Fact questions like \"Where are you from?\" are dead ends.",
-    line: "Swap \"How are you?\" for \"What was the highlight of your day?\"",
-    opener: "Can I try something? What was the highlight of your day so far?",
-    points: ["\"What was the highlight of your day?\" beat every other opener", "It breaks autopilot without being too deep", "Fact questions are dead ends"] },
-  { id: "oz-names", ep: "oz", cat: "conversation", start: 3108, end: 3240, tag: "Never forget a name",
-    q: "Why do you forget names the second you hear them, and how do you never do it again?",
-    idea: "It isn't a memory problem. You were busy planning what to say, so you never really heard the name. Oz uses \"listen, repeat, reply\", borrowed from lather, rinse, repeat: actually listen, say their name back straight away, then attach a hook. The hook can be how it's spelled, something they're wearing, or someone you already know with that name.",
-    line: "Listen, repeat, reply. You didn't forget their name. You never heard it.",
-    opener: "Apparently most of us forget names because we never actually listened to them in the first place.",
-    points: ["It's a listening problem, not a memory problem", "Repeat the name back straight away", "Add a hook: spelling, something visual, or a person you know with that name"] },
-  { id: "oz-spielberg", ep: "oz", cat: "conversation", start: 2515, end: 2618, tag: "Be unforgettable",
-    q: "Want to be the person everyone remembers? Do what Spielberg did to a mentalist.",
-    idea: "When Oz finally met Steven Spielberg, he didn't get to ask a single question. Spielberg spent the whole conversation asking Oz about his life. Oz's takeaway: the most interesting person in the room is usually the most interested one. Give full attention, and skip \"what do you do?\" for a question that knocks people off autopilot.",
-    line: "The most interesting person in the room is the most interested one.",
-    opener: "Do you know what happened when a mentalist finally met Steven Spielberg?",
-    points: ["Spielberg kept asking Oz about himself", "Being interested beats being interesting", "Ask questions people haven't heard before, not \"what do you do?\""] },
-  { id: "oz-notes", ep: "oz", cat: "conversation", start: 1273, end: 1351, tag: "The memory trick",
-    q: "What tiny habit makes people feel like you're magic years after you meet them?",
-    idea: "Right after meeting people, Oz logs names, kids, favourite things and funny moments in his phone. Bringing a detail up later feels like magic to the other person. The longer the gap, the bigger the effect: a favourite colour mentioned the next day is nothing, but two years later it's unforgettable.",
-    line: "A remembered detail is a coupon that gets more valuable the longer you hold it.",
-    opener: "Here's something that works better than a compliment: remember something small, then bring it up months later.",
-    points: ["Write details down immediately", "Small personal details matter most", "The longer you wait, the bigger the effect"] },
-  { id: "ve-talk", ep: "ve", cat: "conversation", start: 2739, end: 2795, tag: "Do you talk too much?",
-    q: "Do you talk too much? Two signs that give you away.",
-    idea: "A natural speaking turn is about 15 to 45 seconds, so record yourself on a call and time your turns. Then watch the other person: if their mouth opens as if to speak, which Van Edwards calls \"the open fish\", they want a turn. In one survey she cites, 95% of people had worked with someone who talks too much.",
-    line: "If their mouth opens, it's their turn.",
-    opener: "Apparently there's a tell for when you're talking too much. People do an \"open fish\" face.",
-    points: ["A good turn is 15 to 45 seconds", "Time yourself on recorded calls", "An opening mouth means they want a turn"] },
-  { id: "ve-voice", ep: "ve", cat: "conversation", start: 2596, end: 2640, tag: "Voice notes",
-    q: "Are your voice notes quietly making you worse at real conversation?",
-    idea: "A voice note is a monologue, not a conversation. Nobody can jump in, you talk for as long as you like, and the listener is usually multitasking. Van Edwards argues this weakens the back-and-forth \"muscle\", which is why live conversation then feels harder.",
-    line: "A voice note isn't a conversation. It's a monologue.",
-    opener: "Hot take I heard: voice notes are the most selfish form of conversation.",
-    points: ["No back-and-forth", "You talk as long as you like", "Real conversation starts to feel harder"] },
-
-  /* ---------- Reading & persuading people ---------- */
-  { id: "oz-lucky", ep: "oz", cat: "people", start: 447, end: 532, tag: "No way to say no",
-    q: "How do you get a stranger to say yes before they've even thought about it?",
-    idea: "As a 14-year-old restaurant magician, Oz never asked \"Do you want to see a trick?\", which invites a no. He opened with an upbeat question that can't be answered yes or no (\"Did you hear why it's your lucky night?\"), then said the owner brought him in as a treat. That gave him social proof and showed it was free, so there was nowhere to say no.",
-    line: "Ask an open, positive question and leave no place to say no.",
-    opener: "Want to hear the line a mentalist used as a teenager to get every table to let him perform?",
-    points: ["An open, positive question, not yes or no", "\"The owner brought me in\" gives social proof", "\"As a treat\" removes the worry about paying"] },
-  { id: "oz-lies", ep: "oz", cat: "people", start: 839, end: 923, tag: "Spot a lie",
-    q: "How can you tell when someone close to you is lying?",
-    idea: "A lie detector starts by recording how you look when you tell the truth. Do the same with people you see often. Notice how much detail they normally give, their pace and their rhythm, then watch for changes from their own baseline. There's no universal tell, and it barely works on strangers.",
-    line: "Learn what their truth looks like first. A lie shows up as a change.",
-    opener: "Did you know lie detectors don't look for a lying sign? They compare you to your own truth.",
-    points: ["Learn their baseline when they're honest", "Watch detail level, pace and rhythm", "Works with people you know, not strangers"] },
-
-  /* ---------- Love & relationships ---------- */
-  { id: "jf-repair", ep: "jf", cat: "relationships", start: 3651, end: 3744, tag: "100 small moments",
-    q: "What really breaks your relationships? Hint: it's never one big thing.",
-    idea: "Relationships rarely end from one big failure. They end from a hundred small moments where repair could have happened and didn't: a withheld sorry, a feeling called stupid. Validation is repair, not weakness. Try \"I can see why you'd feel that way.\"",
-    line: "It's the hundred small repairs you skip, not one big failure.",
-    opener: "A lawyer who deals with conflict all day said relationships end from a hundred tiny unrepaired moments, not one big one.",
-    points: ["Many small missed repairs, not one failure", "Validating a feeling is repair, not weakness", "Repair quickly, even when it feels small"] },
-  { id: "jp-cards", ep: "jp", cat: "relationships", start: 1282, end: 1381, tag: "Don't fix yet",
-    q: "When someone you love is upset, why does jumping in to fix it make things worse?",
-    idea: "Being upset often starts as a vague sense that something's wrong. Let them lay out everything that might be wrong, even the parts about you. Once it's all out, most of the worries fall away on their own and you can both spot the real problem. Fix too early and you're probably fixing the wrong thing.",
-    line: "Listen until the real problem shows up. Fix too early and you fix the wrong thing.",
-    opener: "I heard a good point: once you've named a problem properly, you've solved most of it.",
-    points: ["Let them lay all the cards on the table", "Most worries drop away once they're said out loud", "Fixing early means fixing the wrong problem"] },
-  { id: "jf-right", ep: "jf", cat: "relationships", start: 390, end: 450, tag: "You don't have to reply",
-    q: "Feel like you have to win every argument? Here's the freedom in not even replying.",
-    idea: "Being right is overrated. You don't have to agree with someone to understand them, and you don't owe an opinion back. If they talk fast, you can talk slow. Realising you control whether and how you respond is how you take the wheel back.",
-    line: "I don't need to agree with you to understand you.",
-    opener: "Something that stuck with me: you don't actually have to respond to everything someone says.",
-    points: ["Being right is overrated", "Understanding isn't agreeing", "You choose whether and how to respond"] },
-  { id: "jp-conflict", ep: "jp", cat: "relationships", start: 2330, end: 2392, tag: "Conflict delayed",
-    q: "Avoiding an argument right now? Here's why it'll cost you more later.",
-    idea: "Peterson calls himself very agreeable, but he still raises problems early, because conflict delayed is conflict multiplied. Put it on the table, work it through to the bottom, fix it and move on, so you don't have the same fight again. You can still agree on a good time to have it.",
-    line: "Conflict delayed is conflict multiplied.",
-    opener: "Do you deal with things straight away or let them sit? Someone put it as: conflict delayed is conflict multiplied.",
-    points: ["Agreeable people still need to raise problems", "Delayed conflict grows", "Fix it fully so you don't fight about it again"] },
-  { id: "jp-script", ep: "jp", cat: "relationships", start: 3001, end: 3086, tag: "The one question",
-    q: "After a row, what one question stops the same fight happening again?",
-    idea: "Ask: \"If I'd said what you wanted in that moment, what would I have said?\" Then say it, even if it feels fake the first time. Now you both have a script for next time, and it gets better with practice. The same rule works at work: bring your boss a solution, not just a problem.",
-    line: "Ask what they wish you'd said, then say it.",
-    opener: "Here's a question that defuses arguments: what would you have wanted me to say?",
-    points: ["Ask what they wanted you to say", "Actually say it back", "It's clumsy at first and improves with practice"] },
-  { id: "jf-grief", ep: "jf", cat: "relationships", start: 8218, end: 8330, tag: "Say this instead",
-    q: "Why is \"let me know if you need anything\" the wrong thing to say to someone who's hurting?",
-    idea: "It hands a grieving person a chore: they have to work out what they need, then reach out and ask. Almost nobody ever does. It makes things easier for you and harder for them. Offer something specific instead, such as dropping food round on a set day (that example is ours, not his).",
-    line: "Don't make a hurting person do the asking.",
-    opener: "Has anyone who said \"let me know if you need anything\" ever actually been asked? Apparently almost never.",
-    points: ["It gives a grieving person a chore", "People almost never take you up on it", "Offer something specific instead"] },
-
-  /* ---------- Habits & motivation ---------- */
-  { id: "jc-two", ep: "jc", cat: "habits", start: 844, end: 930, tag: "The 2-minute rule",
-    q: "Can't stick to a habit? You're probably making it too big. Here's how small.",
-    idea: "The two-minute rule: shrink any habit to something that takes two minutes. \"Read 30 books a year\" becomes \"read one page\". One man went to the gym for six weeks but never stayed longer than five minutes. He was mastering showing up. A habit has to be established before it can be improved.",
-    line: "A habit has to exist before it can be improved.",
-    opener: "Someone went to the gym for six weeks and never stayed more than five minutes. On purpose.",
-    points: ["Shrink the habit to two minutes", "Master showing up first", "Improve it only once it exists"] },
-  { id: "jc-hats", ep: "jc", cat: "habits", start: 1160, end: 1229, tag: "Hat, haircut, tattoo",
-    q: "Stuck on a decision? Ask yourself: is it a hat, a haircut or a tattoo?",
-    idea: "Hats are easy to undo, so decide fast and learn. Haircuts you live with for a month or two, which is still fine. Tattoos are permanent, so think hard. Most decisions are hats and haircuts, but we treat them like tattoos.",
-    line: "Most decisions are hats and haircuts. We treat them like tattoos.",
-    opener: "Next time you can't decide, ask: is this a hat, a haircut or a tattoo?",
-    points: ["Hats: reversible, so move fast", "Haircuts: live with it for a while, still fine", "Tattoos: permanent, think carefully"] },
-  { id: "jc-stack", ep: "jc", cat: "habits", start: 6030, end: 6125, tag: "Habit stacking",
-    q: "Want a new habit to stick without willpower? Hook it onto one you already do.",
-    idea: "Habit stacking, an idea from Stanford's BJ Fogg: \"After I make my morning coffee, I will meditate for 60 seconds.\" Once that sticks, chain more on. One reader checked his budget every time he made a protein shake.",
-    line: "After I [what I already do], I will [new habit].",
-    opener: "Have you heard of habit stacking? You glue a new habit onto something you already do every day.",
-    points: ["Pick a habit you already do daily", "\"After I ___, I will ___\"", "Chain more habits on once it sticks"] },
-  { id: "oz-tomorrow", ep: "oz", cat: "habits", start: 2037, end: 2105, tag: "The 24-hour trick",
-    q: "Dreading a call or a hard conversation? Try this 24-hour trick on yourself.",
-    idea: "Rate how much you dread the task from 1 to 10, then do it. Set an alarm for 24 hours later and rate it again. It's almost always close to nothing. Once you've proved that to yourself a few times, you can skip ahead: \"I'll feel nothing about this tomorrow, so I'll do it now.\"",
-    line: "Ask how you'll feel about it tomorrow. Usually, nothing.",
-    opener: "I've been trying a procrastination trick: rate your dread, do the thing, then rate it again the next day.",
-    points: ["Rate the dread before", "Set an alarm 24 hours later and rate again", "It's usually near zero, so do it now"] },
-  { id: "jp-vacuum", ep: "jp", cat: "habits", start: 631, end: 690, tag: "Make it smaller",
-    q: "Can't make yourself start? Here's how small your first step should really be.",
-    idea: "One of Peterson's clients got the vacuum as far as his bedroom door, then stepped over it for a whole week. Peterson still counted it as progress, since it was out of the closet. His rule: if you can't do a step, make the step smaller until you will, however small that is.",
-    line: "Make the task small enough that you'll actually do it.",
-    opener: "There's a great Jordan Peterson story about a guy who couldn't get a vacuum cleaner into his own room.",
-    points: ["Left the vacuum at the door for a week", "That still counts as a first step", "Shrink the task until it actually gets done"] },
-
-  /* ---------- Focus, stress & your brain ---------- */
-  { id: "sy-gray", ep: "sy", cat: "mind", start: 2706, end: 2810, tag: "An hour back",
-    q: "Want an hour of your day back? Change one setting on your phone.",
-    idea: "Turn your phone to grayscale. Yousef says that in her lab, working professionals who kept their phones grey for three weeks spent about an hour less on them each day, seven hours a week. Colourful default settings are built to keep you engaged, not to help you.",
-    line: "You are better than the default settings.",
-    opener: "Apparently putting your phone in black and white cuts about an hour a day of screen time.",
-    points: ["Switch the phone to grayscale", "About an hour less screen time a day in her study", "Defaults are designed for engagement"] },
-  { id: "sy-scroll", ep: "sy", cat: "mind", start: 2440, end: 2521, tag: "No bottom",
-    q: "Why can't you stop scrolling? Because they took away the bottom of the page.",
-    idea: "Early Instagram and YouTube had an end. You'd run out of posts and stop. Infinite scroll removed that natural stopping point. Yousef compares it to a buffet with a conveyor belt running straight into your mouth. If the feed won't stop, you have to build your own stopping point.",
-    line: "The feed has no bottom, so you have to make your own.",
-    opener: "Remember when you could actually reach the end of Instagram? That was a feature, not a bug.",
-    points: ["Feeds used to have an end", "Infinite scroll removed the stopping point", "You need your own stopping point"] },
-  { id: "ah-sigh", ep: "ah", cat: "mind", start: 3030, end: 3135, tag: "Calm in one breath",
-    q: "Stressed right now? Here's the fastest way to calm your body down.",
-    idea: "The physiological sigh: two breaths in through the nose, with the second short one on top of the first, then one long breath out. Your body does this on its own when stressed or falling asleep. Huberman explains that the double inhale reopens tiny air sacs in the lungs and the long exhale offloads carbon dioxide and slows the heart.",
-    line: "Two breaths in, one long breath out.",
-    caveat: "General wellbeing information, not medical advice.",
-    opener: "Want to know the quickest way to calm down that I've found? It's a specific kind of sigh.",
-    points: ["Double inhale, long exhale", "The body does it naturally when stressed", "The long exhale slows your heart rate"] },
-
-  /* ---------- Life & meaning ---------- */
-  { id: "ck-best", ep: "ck", cat: "meaning", start: 1351, end: 1439, tag: "What lasts",
-    q: "What will actually matter to you at the end of your life?",
-    idea: "We're bad at predicting what makes us happy. Promotions and achievements don't last. A hospice doctor who has interviewed about 1,500 dying people says that when they think of their best selves, it was never an achievement. It was being a son, a brother, a friend. We're defined by our relationships.",
-    line: "Your best self was never an achievement. It was being someone's friend.",
-    opener: "A doctor who's interviewed 1,500 dying people said nobody's best memory is an achievement.",
-    points: ["We misjudge what makes us happy", "Achievements don't last", "Relationships define us at the end"] },
-  { id: "ck-regret", ep: "ck", cat: "meaning", start: 1110, end: 1150, tag: "The regret myth",
-    q: "Do people really lie on their deathbed full of regrets?",
-    idea: "Kerr, a hospice doctor for nearly 30 years, says regret rarely comes up at the end. He questions the famous \"top regrets of the dying\" list because it came from conversations, not research. In his own studies, regrets mostly fall away, and people focus on others.",
-    line: "At the very end, regret mostly falls away.",
-    opener: "You know that famous list of deathbed regrets? A hospice doctor says he almost never hears them.",
-    points: ["Regret rarely comes up at the end", "The famous regrets list wasn't research", "People turn their focus to others"] },
-
-  /* ---------- AI & the future ---------- */
-  { id: "ns-bridge", ep: "ns", cat: "ai", start: 308, end: 355, tag: "30% or 90%?",
-    q: "30% or 90% chance AI wipes us out. Does the number even matter?",
-    idea: "Soares compares it to engineers arguing whether a bridge has a 30% or 90% chance of collapsing. They disagree on the number, but both numbers point to the same action: close the bridge.",
-    line: "When experts argue 30% versus 90%, the news is that both think it's high.",
-    opener: "If one engineer said 30% and another said 90% chance a bridge collapses, would you drive over it?",
-    points: ["Experts disagree on the exact number", "The bridge analogy", "Both numbers lead to the same action"] },
-  { id: "ns-maths", ep: "ns", cat: "ai", start: 661, end: 745, tag: "50 years in 3 months",
-    q: "AI just did 50 years of maths in 3 months. What happens next?",
-    idea: "Soares says AI recently proved the Riemann hypothesis and produced roughly 50 years' worth of maths results in 3 months. His worry isn't the maths. If AI can do 50 years of AI research in 3 months, much more capable AIs could arrive much sooner than anyone planned for.",
-    line: "What happens when AI does 50 years of AI research in 3 months?",
-    caveat: "These are Soares's claims about very recent events. Check the latest before repeating them as fact.",
-    opener: "Did you hear AI apparently cracked the Riemann hypothesis? The worry isn't really the maths.",
-    points: ["A 167-year-old problem fell", "About 50 years of maths in 3 months", "AI research could speed up the same way"] },
-  { id: "ns-doubling", ep: "ns", cat: "ai", start: 2334, end: 2414, tag: "Beyond exponential",
-    q: "What's scarier than exponential?",
-    idea: "Exponential growth doubles at a steady pace. If AIs help build the next AIs, each doubling could come faster than the last: a year, then 6 months, then 3 months, then 6 weeks. That's hyperbolic growth, the idea behind \"the singularity\", limited only by physics and hardware.",
-    line: "Not just doubling: the time between doublings keeps halving.",
-    opener: "Do you know the difference between exponential and hyperbolic growth? It's most of the AI debate in one idea.",
-    points: ["Exponential means a steady doubling time", "Self-improvement shortens each doubling", "That's hyperbolic growth, capped by physics"] },
-  { id: "ns-wiki", ep: "ns", cat: "ai", start: 3187, end: 3245, tag: "Watch what they do",
-    q: "Wikipedia begs harder for $2 than AI labs warn you. Why?",
-    idea: "Soares points out that AI bosses talk about the dangers in niche interviews, yet Wikipedia puts more effort into its donation banners than AI companies put into warning the public. His point: judge them by what they do, not what they say.",
-    line: "Judge companies by what they do, not by what they say on podcasts.",
-    opener: "Here's a comparison that stuck with me: Wikipedia tries harder to get your $2 than AI labs try to warn you.",
-    points: ["Leaders say they're worried", "Their actions don't match", "The Wikipedia banner comparison"] }
-];
-
 const DAY = 86400000;
 const INTERVALS = [1, 5, 14]; // days until replay 1, 2, 3 (roughly day 2, 7 and 21)
+const PER_DAY = 3;
 
-const S = { progress: {}, view: "today", flow: null, store: null, dictation: null, sample: null, cat: "all" };
+const S = { progress: {}, view: "today", flow: null, dictation: null, cat: "all", days: [] };
 try { S.cat = localStorage.getItem("moments-cat") || "all"; } catch (e) {}
 if (S.cat !== "all" && !CATEGORIES[S.cat]) S.cat = "all";
+const X = id => EXTRA[id] || {};
 function inCat(m) { return S.cat === "all" || m.cat === S.cat; }
 
 function fmt(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m + ":" + String(s).padStart(2, "0"); }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function icon(name, cls = "i") { return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`; }
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2200); }
+function startOfDay(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
 function embed(m) {
   const src = "https://www.youtube-nocookie.com/embed/" + EPISODES[m.ep].vid + "?start=" + m.start + "&end=" + m.end + "&rel=0&playsinline=1&modestbranding=1";
   return `<div class="video"><iframe src="${src}" title="${esc(EPISODES[m.ep].guest)} on Diary of a CEO, ${fmt(m.start)} to ${fmt(m.end)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>`;
 }
 function ytUrl(m) { return "https://www.youtube.com/watch?v=" + EPISODES[m.ep].vid + "&t=" + m.start + "s"; }
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2200); }
-function startOfDay(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function storySecs(m) { return Math.round((X(m.id).story || []).join(" ").split(/\s+/).length / 2.6) + 4; }
 
-/* ---------- storage: shared db per person, else this browser ---------- */
-const LS_KEY = "moments-progress-v1";
-function lsLoad() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch (e) { return {}; } }
-function lsSave() { try { localStorage.setItem(LS_KEY, JSON.stringify(S.progress)); } catch (e) {} }
+/* Topic colours as CSS variables, used by thumbnails and the story player */
+function vars(m) {
+  const [h1, h2] = CATEGORIES[m.cat].hue;
+  return `--c1:hsl(${h1} 62% 34%);--c2:hsl(${h2} 58% 12%);--glow:hsl(${h1} 90% 62% / .55);--hl:hsl(${h1} 100% 74%)`;
+}
+function hookHTML(text) { return esc(text).replace(/\*(.+?)\*/g, "<em>$1</em>"); }
+function thumb(m, small) {
+  const x = X(m.id), e = EPISODES[m.ep];
+  return `<div class="thumb${small ? " sm" : ""}" style="${vars(m)}" role="img" aria-label="${esc((x.hook || m.tag).replace(/\*/g, ""))}">
+    <span class="topic">${esc(CATEGORIES[m.cat].name)}</span>
+    <div class="sym">${icon(x.icon || "sparkle", "")}</div>
+    <div class="hook">${hookHTML(x.hook || m.tag)}</div>
+    <span class="who">${esc(e.guest)}</span></div>`;
+}
 
-function initStore() { S.progress = lsLoad(); render(); }
-function save(id) { lsSave(); }
+/* ---------- storage: this browser ---------- */
+const LS_KEY = "moments-progress-v1", LS_DAYS = "moments-days-v1";
+function lsGet(k, d) { try { return JSON.parse(localStorage.getItem(k) || "") ?? d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function save() { lsSet(LS_KEY, S.progress); }
+function markActiveToday() { const t = startOfDay(Date.now()); if (!S.days.includes(t)) { S.days.push(t); S.days = S.days.slice(-120); lsSet(LS_DAYS, S.days); } }
+function streak() {
+  const set = new Set(S.days.map(d => startOfDay(d)));
+  let d = startOfDay(Date.now()); if (!set.has(d)) d -= DAY;
+  let n = 0; while (set.has(d)) { n++; d = startOfDay(d - DAY / 2); }
+  return n;
+}
 
-/* Browser speech recognition (Chrome, Edge, Safari). Same small surface the page uses. */
-function initExtras() {
+/* ---------- speech recognition for telling it back (Chrome, Edge, Safari) ---------- */
+function initDictation() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
-  let rec = null, h = { partial: () => {}, final: () => {}, state: () => {} };
-  S.dictation = {
-    onPartial: fn => h.partial = fn, onFinal: fn => h.final = fn, onState: fn => h.state = fn,
-    start() {
-      return new Promise((resolve, reject) => {
-        try {
-          rec = new SR(); rec.lang = "en-GB"; rec.interimResults = true; rec.continuous = true;
-          rec.onresult = ev => {
-            let interim = "";
-            for (let i = ev.resultIndex; i < ev.results.length; i++) {
-              const r = ev.results[i];
-              if (r.isFinal) h.final({ text: r[0].transcript.trim() }); else interim += r[0].transcript;
-            }
-            h.partial({ text: interim });
-          };
-          rec.onerror = ev => { const code = ev.error === "not-allowed" ? "not_granted" : ev.error; h.state({ state: "idle", reason: code }); reject({ code }); };
-          rec.onend = () => h.state({ state: "idle", reason: "stopped" });
-          rec.onstart = () => { h.state({ state: "listening" }); resolve(); };
-          rec.start();
-        } catch (e) { reject({ code: "unavailable" }); }
-      });
-    },
-    stop() { try { rec && rec.stop(); } catch (e) {} return Promise.resolve(); }
-  };
+  S.dictation = SR;
+}
+let rec = null;
+function stopDictation() { if (rec) { try { rec.stop(); } catch (e) {} rec = null; } }
+function toggleDictation(btn) {
+  if (rec) { stopDictation(); return; }
+  const ta = document.getElementById("retell"); if (!ta) return;
+  const base = ta.value ? ta.value.replace(/\s*$/, " ") : "";
+  let finals = "";
+  try {
+    rec = new S.dictation(); rec.lang = "en-GB"; rec.interimResults = true; rec.continuous = true;
+    rec.onresult = ev => {
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) finals += r[0].transcript.trim() + " "; else interim += r[0].transcript; }
+      const t = document.getElementById("retell"); if (t) { t.value = base + finals + interim; S.flow && (S.flow.retell = t.value); }
+    };
+    rec.onstart = () => { btn.setAttribute("aria-pressed", "true"); btn.innerHTML = icon("x") + " Stop"; };
+    rec.onend = () => { rec = null; const b = document.querySelector('[data-act="mic"]'); if (b) { b.setAttribute("aria-pressed", "false"); b.innerHTML = icon("mic") + " Say it out loud"; } };
+    rec.onerror = ev => { if (ev.error === "not-allowed") { S.dictation = null; toast("Microphone is off for this page. You can type instead."); render(); } };
+    rec.start();
+  } catch (e) { rec = null; }
 }
 
 /* ---------- scheduling ---------- */
@@ -405,274 +287,328 @@ function status(m) {
 }
 function todayPlan() {
   const due = MOMENTS.filter(m => inCat(m) && status(m) === "due");
-  const learnedToday = MOMENTS.filter(m => { const p = S.progress[m.id]; return p && p.learnedAt && startOfDay(p.learnedAt) === startOfDay(Date.now()); }).length;
-  // take new moments round-robin across topics (or across guests within one topic) so a day mixes things up
+  const learnedToday = MOMENTS.filter(m => { const p = S.progress[m.id]; return p && p.learnedAt && startOfDay(p.learnedAt) === startOfDay(Date.now()); });
   const keys = S.cat === "all" ? Object.keys(CATEGORIES) : Object.keys(EPISODES);
-  const byEp = keys.map(k => MOMENTS.filter(m => inCat(m) && (S.cat === "all" ? m.cat === k : m.ep === k) && status(m) === "new"));
+  const groups = keys.map(k => MOMENTS.filter(m => inCat(m) && (S.cat === "all" ? m.cat === k : m.ep === k) && status(m) === "new"));
   const mixed = [];
-  for (let i = 0; byEp.some(l => l[i]); i++) byEp.forEach(l => l[i] && mixed.push(l[i]));
-  const fresh = mixed.slice(0, Math.max(0, 3 - learnedToday));
+  for (let i = 0; groups.some(l => l[i]); i++) groups.forEach(l => l[i] && mixed.push(l[i]));
+  const fresh = mixed.slice(0, Math.max(0, PER_DAY - learnedToday.length));
   return { due, fresh, learnedToday };
 }
-function markLearned(m, retell) {
+function markLearned(m) {
   const p = S.progress[m.id] || {};
   p.learnedAt = p.learnedAt || Date.now();
   p.stage = 0; p.due = startOfDay(Date.now()) + INTERVALS[0] * DAY;
-  if (retell) p.retell = retell.slice(0, 2000);
-  S.progress[m.id] = p; save(m.id);
+  if (S.flow.retell) p.retell = S.flow.retell.slice(0, 2000);
+  S.progress[m.id] = p; save(); markActiveToday();
 }
 function markReplay(m, gotIt) {
   const p = S.progress[m.id];
-  if (gotIt) { p.stage = (p.stage || 0) + 1; } else { p.stage = 0; }
+  p.stage = gotIt ? (p.stage || 0) + 1 : 0;
   if (p.stage < INTERVALS.length) p.due = startOfDay(Date.now()) + INTERVALS[p.stage] * DAY;
-  save(m.id);
+  save(); markActiveToday();
 }
 function markUsed(m) {
   const p = S.progress[m.id] || {};
   p.used = (p.used || 0) + 1; p.lastUsed = Date.now();
-  S.progress[m.id] = p; save(m.id);
+  S.progress[m.id] = p; save();
   toast("Logged. Nice work using it.");
-  render();
 }
+function saveNote(m, text) { const p = S.progress[m.id] || {}; p.note = text.slice(0, 4000); S.progress[m.id] = p; save(); }
 
-/* ---------- rendering ---------- */
-function mono(ep, big) { const e = EPISODES[ep]; return `<div class="mono" style="background:${e.color}" aria-hidden="true">${e.initials}</div>`; }
-/* Original cover art, generated from each moment's id and topic. No photos or YouTube thumbnails. */
-function seeded(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
-function cover(m, big) {
-  const c = CATEGORIES[m.cat], e = EPISODES[m.ep], r = seeded(m.id);
-  const [h1, h2] = c.hue, W = 320, H = big ? 180 : 320;
-  const cx = 60 + r() * 200, cy = 30 + r() * (H - 60), rad = 50 + r() * 70;
-  let shapes = "";
-  const rings = 3 + Math.floor(r() * 4);
-  for (let i = 0; i < rings; i++) shapes += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(rad + i * (14 + r() * 10)).toFixed(1)}" fill="none" stroke="hsl(${h1} 85% 70% / ${(0.55 - i * 0.08).toFixed(2)})" stroke-width="${(1.5 + r() * 2.5).toFixed(1)}"/>`;
-  shapes += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(rad * 0.45).toFixed(1)}" fill="hsl(${h1} 85% 62%)" opacity=".9"/>`;
-  const lines = 2 + Math.floor(r() * 3);
-  for (let i = 0; i < lines; i++) { const y = r() * H; shapes += `<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${(y + (r() - 0.5) * 120).toFixed(1)}" stroke="hsl(${h2} 70% 75% / .25)" stroke-width="1"/>`; }
-  const gid = "g" + m.id.replace(/[^a-z0-9]/gi, "");
-  const text = big ? `<text x="18" y="${H - 22}" font-family="Archivo, Arial Narrow, sans-serif" font-stretch="75%" font-weight="800" font-size="30" fill="#fff">${esc(m.tag)}</text>
-      <text x="18" y="28" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="10" letter-spacing="1.5" fill="#ffffffb3">${esc(c.name.toUpperCase())}</text>
-      <text x="${W - 18}" y="28" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="10" fill="#ffffffb3">${esc(e.guest)}</text>` :
-      `<text x="22" y="${H - 26}" font-family="Archivo, Arial Narrow, sans-serif" font-weight="800" font-size="64" fill="#fff">${e.initials}</text>`;
-  return `<svg class="${big ? "cover-big" : "cover"}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.tag)}" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="${gid}${big ? "b" : "s"}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h1} 55% 26%)"/><stop offset="1" stop-color="hsl(${h2} 60% 11%)"/></linearGradient><linearGradient id="${gid}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient></defs>
-    <rect width="${W}" height="${H}" fill="url(#${gid}${big ? "b" : "s"})"/>${shapes}
-    ${big ? `<rect y="${H - 70}" width="${W}" height="70" fill="url(#${gid}f)"/>` : ""}${text}</svg>`;
-}
-function cardHTML(m, chip) {
-  const e = EPISODES[m.ep];
-  return `<button class="card" data-open="${m.id}">${cover(m, false)}<div><div class="q">${esc(m.q)}</div><div class="meta">${esc(e.guest)} · ${fmt(m.end - m.start)} clip</div></div>${chip}</button>`;
-}
+/* ---------- home screens ---------- */
 function chipFor(m) {
   const s = status(m), p = S.progress[m.id] || {};
-  if (s === "due") return `<span class="chip due">Replay</span>`;
+  if (s === "due") return `<span class="chip due">Replay due</span>`;
   if (s === "new") return `<span class="chip">New</span>`;
   if (s === "kept") return `<span class="chip done">Kept${p.used ? " · used " + p.used : ""}</span>`;
   const days = Math.max(1, Math.round((p.due - startOfDay(Date.now())) / DAY));
-  return `<span class="chip">${p.used ? "Used " + p.used + " · " : ""}in ${days}d</span>`;
+  return `<span class="chip">${p.used ? "Used " + p.used + " · " : ""}Replay in ${days}d</span>`;
 }
+function mcard(m, small) {
+  return `<button class="mcard" data-open="${m.id}">${thumb(m, small)}
+    <div class="q">${esc(m.q)}</div>
+    <div class="meta">${chipFor(m)}${small ? "" : `<span>${esc(EPISODES[m.ep].guest)} · ${storySecs(m)}s story</span>`}</div></button>`;
+}
+function topicSelect() {
+  return `<div class="filter"><label class="eyebrow" for="cat">Topic</label><select id="cat">
+    <option value="all"${S.cat === "all" ? " selected" : ""}>All topics (${MOMENTS.length})</option>
+    ${Object.entries(CATEGORIES).map(([k, c]) => `<option value="${k}"${S.cat === k ? " selected" : ""}>${esc(c.name)} (${MOMENTS.filter(m => m.cat === k).length})</option>`).join("")}
+  </select></div>`;
+}
+function greeting() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
 
 function render() {
   const app = document.getElementById("app");
-  if (S.flow) { app.innerHTML = flowHTML(); bindFlow(); return; }
-  const plan = todayPlan();
-  const learned = MOMENTS.filter(m => status(m) !== "new").length;
-  const used = MOMENTS.reduce((n, m) => n + ((S.progress[m.id] || {}).used || 0), 0);
-  const kept = MOMENTS.filter(m => status(m) === "kept").length;
-  let body = "";
+  if (S.flow) { app.innerHTML = flowHTML(); bindFlow(); renderBar(); return; }
+  stopStory();
+  let html = "";
   if (S.view === "today") {
-    const empty = !plan.due.length && !plan.fresh.length;
-    body = `
-      ${plan.due.length ? `<div class="section-label"><h3>Replays due</h3><span class="muted">${plan.due.length}</span></div>
-        <div class="list">${plan.due.map(m => cardHTML(m, chipFor(m))).join("")}</div>` : ""}
-      ${plan.fresh.length ? `<div class="section-label"><h3>New today</h3><span class="muted">${plan.fresh.length} of 3</span></div>
-        <div class="list">${plan.fresh.map(m => cardHTML(m, chipFor(m))).join("")}</div>` : ""}
-      ${empty ? `<div class="panel"><h3>${S.cat === "all" ? "You're done for today" : "Nothing new in this topic today"}</h3><p class="muted">Come back tomorrow for replays and new moments. Used something in a conversation? Log it from the Library.</p></div>` : ""}`;
-  } else {
-    body = Object.keys(CATEGORIES).filter(k => S.cat === "all" || k === S.cat).map(k => {
-      const list = MOMENTS.filter(m => m.cat === k);
-      return `<div class="section-label"><h3>${esc(CATEGORIES[k].name)}</h3><span class="muted">${list.length}</span></div>
-        <div class="list">${list.map(m => cardHTML(m, chipFor(m))).join("")}</div>`;
-    }).join("");
-  }
-  app.innerHTML = `
-    <header>
-      <span class="eyebrow">Your daily moments</span>
-      <h1>Moments</h1>
-      <p class="muted">Short clips from experts on Diary of a CEO. Guess, watch, tell it back, then use it in a real conversation.</p>
+    const plan = todayPlan(), st = streak();
+    const done = plan.learnedToday.length, goal = Math.min(PER_DAY, done + plan.fresh.length) || PER_DAY;
+    const learned = MOMENTS.filter(m => status(m) !== "new").length;
+    const used = MOMENTS.reduce((n, m) => n + ((S.progress[m.id] || {}).used || 0), 0);
+    const kept = MOMENTS.filter(m => status(m) === "kept").length;
+    const [hero, ...rest] = [...plan.due, ...plan.fresh];
+    html = `
+      <div class="hello"><div><p class="eyebrow">${greeting()}</p><h1>Today's moments</h1></div>
+        <span class="streak${st ? " on" : ""}" title="Days in a row">${icon("flame")} ${st}</span></div>
+      <div class="daybar" aria-label="${done} of ${goal} new moments done today">${Array.from({ length: goal }, (_, i) => `<i class="${i < done ? "on" : ""}"></i>`).join("")}</div>
+      ${topicSelect()}
+      ${hero ? `<div class="section-label"><h3>${status(hero) === "due" ? "Replay this first" : "Up next"}</h3><span class="muted small">${plan.due.length ? plan.due.length + " replay" + (plan.due.length > 1 ? "s" : "") + " · " : ""}${plan.fresh.length} new</span></div>
+        ${mcard(hero)}
+        ${rest.length ? `<div class="grid2">${rest.map(m => mcard(m, true)).join("")}</div>` : ""}`
+      : `<div class="sheet"><h3>${S.cat === "all" ? "You're done for today" : "Nothing new in this topic today"}</h3>
+          <p class="muted">Replays and new moments come back tomorrow. Used something in a conversation? Log it from Explore.</p></div>`}
       <div class="stats">
-        <div class="stat"><b>${learned}/${MOMENTS.length}</b><span>learned</span></div>
-        <div class="stat"><b>${kept}</b><span>kept after 3 replays</span></div>
+        <div class="stat"><b>${learned}<span class="muted" style="font-size:.9rem">/${MOMENTS.length}</span></b><span>learned</span></div>
+        <div class="stat"><b>${kept}</b><span>kept for good</span></div>
         <div class="stat"><b>${used}</b><span>used in real life</span></div>
       </div>
-    </header>
-    <nav class="tabs" role="tablist">
-      <button role="tab" aria-selected="${S.view === "today"}" data-view="today">Today</button>
-      <button role="tab" aria-selected="${S.view === "library"}" data-view="library">Library</button>
-    </nav>
-    <div class="filter"><label class="eyebrow" for="cat">Topic</label>
-      <select id="cat">
-        <option value="all"${S.cat === "all" ? " selected" : ""}>All topics (${MOMENTS.length})</option>
-        ${Object.entries(CATEGORIES).map(([k, c]) => `<option value="${k}"${S.cat === k ? " selected" : ""}>${esc(c.name)} (${MOMENTS.filter(m => m.cat === k).length})</option>`).join("")}
-      </select></div>
-    ${body}
-    ${S.store ? "" : `<p class="muted" style="font-size:12px">Progress is saved in this browser only.</p>`}`;
-  app.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); });
+      <p class="muted small">Progress is saved on this device.</p>`;
+  } else if (S.view === "explore") {
+    html = `<div><p class="eyebrow">All moments</p><h1>Explore</h1></div>${topicSelect()}` +
+      Object.keys(CATEGORIES).filter(k => S.cat === "all" || k === S.cat).map(k => {
+        const list = MOMENTS.filter(m => m.cat === k);
+        return `<div class="section-label"><h3>${esc(CATEGORIES[k].name)}</h3><span class="muted small">${list.length}</span></div>
+          <div class="grid2">${list.map(m => mcard(m, true)).join("")}</div>`;
+      }).join("");
+  } else {
+    const noted = MOMENTS.filter(m => (S.progress[m.id] || {}).note);
+    html = `<div><p class="eyebrow">Your ideas</p><h1>Notes</h1></div>
+      ${noted.length ? noted.map(m => `<button class="sheet" data-open="${m.id}" style="text-align:left;align-items:stretch;border-radius:var(--r)">
+          <span class="eyebrow">${esc((X(m.id).hook || m.tag).replace(/\*/g, ""))} · ${esc(EPISODES[m.ep].guest)}</span>
+          <span style="font-weight:500;white-space:pre-wrap;line-height:1.5">${esc(S.progress[m.id].note)}</span></button>`).join("")
+      : `<div class="sheet"><h3>No notes yet</h3><p class="muted">At the end of each moment there's a box for your own ideas: where you'd use it, a story it reminds you of, or a better way to say it. They'll collect here.</p></div>`}`;
+  }
+  app.innerHTML = html;
   const sel = document.getElementById("cat");
   if (sel) sel.onchange = () => { S.cat = sel.value; try { localStorage.setItem("moments-cat", S.cat); } catch (e) {} render(); };
   app.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openMoment(b.dataset.open));
+  renderBar();
+}
+function renderBar() {
+  const bar = document.getElementById("bar");
+  if (S.flow) { bar.innerHTML = S.flow.cta ? `<div class="cta"><div>${S.flow.cta}</div></div>` : ""; bar.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, b)); return; }
+  const tab = (v, ic, label) => `<button data-view="${v}"${S.view === v ? ' aria-current="page"' : ""}>${icon(ic)}${label}</button>`;
+  bar.innerHTML = `<nav class="tabbar" aria-label="Sections"><div>${tab("today", "house", "Today")}${tab("explore", "library", "Explore")}${tab("notes", "sticky-note", "Notes")}</div></nav>`;
+  bar.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); window.scrollTo(0, 0); });
 }
 
+/* ---------- a moment ---------- */
 function openMoment(id) {
-  const m = MOMENTS.find(x => x.id === id);
-  const s = status(m);
-  S.flow = { m, mode: s === "due" ? "replay" : (s === "new" ? "learn" : "review"), step: 0, guess: "", retell: "", feedback: null };
+  const m = MOMENTS.find(x => x.id === id), s = status(m);
+  S.flow = { m, mode: s === "due" ? "replay" : s === "new" ? "learn" : "review", step: 0, guess: "", retell: "", pick: null };
   render(); window.scrollTo(0, 0);
 }
-function closeFlow() { S.flow = null; stopDictation(); render(); window.scrollTo(0, 0); }
+function closeFlow() { stopDictation(); stopStory(); S.flow = null; render(); window.scrollTo(0, 0); }
+
+function quizHTML(m) {
+  const q = X(m.id).quiz; if (!q) return "";
+  const pick = S.flow.pick;
+  return `<div class="sheet" style="background:none;border:0;padding:0">
+    <p class="eyebrow">What would you do?</p>
+    <h2 style="font-size:1.4rem">${esc(q.s)}</h2>
+    <div class="opts">${order(m.id, q.o.length).map(i => [q.o[i], i]).map(([o, i]) => `<button class="opt${pick === null ? "" : i === q.a ? " right" : i === pick ? " wrong" : ""}" data-act="pick" data-i="${i}"${pick === null ? "" : " disabled"}>${esc(o)}</button>`).join("")}</div>
+    ${pick === null ? "" : `<p class="verdict ${pick === q.a ? "ok" : "no"}">${pick === q.a ? "Spot on." : "Not quite."}</p><p>${esc(q.x)}</p>`}
+  </div>`;
+}
+/* show quiz options in a fixed shuffled order per moment, so the right answer isn't always in the same place */
+function order(id, n) { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function examplesHTML(m) {
+  const x = X(m.id);
+  return `${x.why ? `<div class="why"><span class="badge">${icon("lightbulb")}</span><div><p class="eyebrow" style="margin-bottom:4px">Why it works</p><p>${esc(x.why)}</p></div></div>` : ""}
+    ${(x.ex || []).length ? `<p class="eyebrow">Where you'd use it</p><div class="ex" style="${vars(m)}">${x.ex.map(([w, t]) => `<div class="item"><b>${esc(w)}</b>${esc(t)}</div>`).join("")}</div>` : ""}`;
+}
+function clipHTML(m) {
+  return `<details><summary>${icon("tv")} Watch the original interview clip (${fmt(m.end - m.start)})</summary>${embed(m)}
+    <p class="muted small" style="margin-top:8px">${esc(EPISODES[m.ep].guest)} on The Diary of a CEO. YouTube may show ads. <a class="muted" href="${ytUrl(m)}" target="_blank" rel="noopener">Open on YouTube</a></p></details>`;
+}
+function notesHTML(m) {
+  const p = S.progress[m.id] || {};
+  return `<div class="sheet"><label class="eyebrow" for="note">${icon("sticky-note")} Your ideas</label>
+    <p class="muted small">Where will you use this? A story it reminds you of? A better way to say it?</p>
+    <textarea id="note" style="min-height:96px" placeholder="Write anything. It's private to this device.">${esc(p.note || "")}</textarea></div>`;
+}
 
 function flowHTML() {
-  const { m, mode, step } = S.flow, e = EPISODES[m.ep];
-  const head = `<div class="top"><button class="ghost" data-act="close">← Back</button><span class="eyebrow">${mode === "replay" ? "Replay" : mode === "learn" ? "New moment" : "Review"}</span></div>
-    <div class="guest">${mono(m.ep)}<div><div style="font-weight:600">${esc(e.guest)}</div><div class="muted" style="font-size:13px">${esc(e.role)} · Diary of a CEO</div></div></div>`;
+  const f = S.flow, { m, mode, step } = f, e = EPISODES[m.ep], x = X(m.id);
+  const head = `<div class="top"><button class="ghost" data-act="close">${icon("chevron-left")} Back</button>
+    <span class="eyebrow">${mode === "replay" ? "Replay" : mode === "learn" ? "New moment" : "Review"}</span></div>`;
+  const who = `<div class="guest"><div class="mono" style="background:${e.color}">${e.initials}</div><div><b>${esc(e.guest)}</b><div class="muted">${esc(e.role)}</div></div></div>`;
+  f.cta = "";
 
   if (mode === "replay") {
-    if (step === 0) return `<div class="stage">${head}
-      ${cover(m, true)}
-      <p class="eyebrow">Say the answer out loud before you reveal it</p>
-      <p class="question">${esc(m.q)}</p>
-      <button class="primary" data-act="next">Reveal</button></div>`;
-    return `<div class="stage">${head}
-      <p class="line">${esc(m.line)}</p>
-      <div class="panel"><p>${esc(m.idea)}</p></div>
-      <details><summary class="muted">Rewatch the clip</summary>${embed(m)}</details>
-      <p class="eyebrow">Did you remember the main idea?</p>
-      <div class="row"><button data-act="missed">Not really</button><button class="primary" data-act="gotit">Yes, I had it</button></div>
-      <button class="ghost" data-act="used">I used this in a conversation</button></div>`;
+    const steps = `<div class="steps">${[0, 1].map(i => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+    if (step === 0) {
+      f.cta = f.pick === null ? "" : `<button class="primary" data-act="next">See the main idea</button>`;
+      return `<div class="stage">${head}${steps}${thumb(m)}<p class="muted">Quick check before you see it again.</p>${quizHTML(m)}</div>`;
+    }
+    f.cta = `<button data-act="missed">Fuzzy</button><button class="primary" data-act="gotit">I remembered</button>`;
+    return `<div class="stage">${head}${steps}${who}<p class="line">${esc(m.line)}</p>
+      <div class="sheet"><p>${esc(m.idea)}</p></div>${examplesHTML(m)}
+      <button data-act="used">${icon("check")} I used this in a conversation</button>${clipHTML(m)}</div>`;
   }
 
-  const steps = `<div class="steps" aria-hidden="true">${[0,1,2,3,4].map(i => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
-  if (step === 0) return `<div class="stage">${head}${steps}
-    ${cover(m, true)}
-    <p class="question">${esc(m.q)}</p>
-    <label class="eyebrow" for="guess">Your guess first, even if it's wrong</label>
-    <textarea id="guess" style="min-height:80px" placeholder="Type a quick guess…">${esc(S.flow.guess)}</textarea>
-    <button class="primary" data-act="next">Lock in my guess</button></div>`;
-  if (step === 1) return `<div class="stage">${head}${steps}
-    <p class="eyebrow">Watch the moment</p>
-    <p class="question" style="font-size:1.4rem">${esc(m.q)}</p>
-    ${embed(m)}
-    <p class="muted" style="font-size:13px">${fmt(m.start)} to ${fmt(m.end)} of the episode. It stops on its own. <a class="muted" href="${ytUrl(m)}" target="_blank" rel="noopener">Open on YouTube</a></p>
-    ${S.flow.guess ? `<p class="muted" style="font-size:13px">Your guess: “${esc(S.flow.guess)}”</p>` : ""}
-    <button data-act="next">I've watched it</button></div>`;
-  if (step === 2) return `<div class="stage">${head}${steps}
-    <p class="eyebrow">The line worth repeating</p>
-    <p class="line">${esc(m.line)}</p>
-    <div class="panel"><p>${esc(m.idea)}</p>${m.caveat ? `<p class="caveat">${esc(m.caveat)}</p>` : ""}</div>
-    <button class="primary" data-act="next">Now tell it back</button></div>`;
-  if (step === 3) {
-    const fb = S.flow.feedback;
-    return `<div class="stage">${head}${steps}
-    <p class="eyebrow">Tell it back</p>
-    <h2>Explain it like you're telling a friend</h2>
-    <p class="muted">Aim for about 30 seconds. Don't look back at the line.</p>
-    <textarea id="retell" placeholder="So there's this idea from ${esc(e.guest)}…">${esc(S.flow.retell)}</textarea>
-    <div class="row">
-      ${S.dictation ? `<button class="mic" data-act="mic" aria-pressed="false">🎙 Say it out loud</button>` : ""}
-      ${S.sample ? `<button data-act="check">Check my version</button>` : ""}
-    </div>
-    <div class="panel"><p class="eyebrow">Tick what you covered</p>
-      ${m.points.map((p, i) => `<label class="check" for="pt${i}"><input type="checkbox" id="pt${i}"><span>${esc(p)}</span></label>`).join("")}
-    </div>
-    <button class="primary" data-act="next">Done</button></div>`;
+  if (mode === "review") {
+    f.cta = `<button class="primary" data-act="close">Done</button>`;
+    return `<div class="stage">${head}${who}<p class="question" style="font-size:1.5rem">${esc(m.q)}</p>${playerHTML(m)}
+      <p class="line">${esc(m.line)}</p><div class="sheet"><p>${esc(m.idea)}</p>${m.caveat ? `<p class="caveat">${esc(m.caveat)}</p>` : ""}</div>
+      ${examplesHTML(m)}${clipHTML(m)}${notesHTML(m)}
+      <button data-act="used">${icon("check")} I used this in a conversation</button></div>`;
   }
-  return `<div class="stage">${head}${steps}
-    <p class="eyebrow">Use it this week</p>
-    <h2>One way to bring it up</h2>
-    <div class="panel"><p style="font-size:1.1rem">“${esc(m.opener)}”</p>
-      <button data-act="copy">Copy opener</button></div>
-    <p class="muted">This comes back as a replay in ${INTERVALS[0]} day, then ${INTERVALS[1]} and ${INTERVALS[2]} days after that.</p>
-    <div class="row"><button data-act="used">I've used it</button><button class="primary" data-act="finish">Save and finish</button></div></div>`;
-}
-function feedbackHTML(fb) {
-  if (fb === "loading") return `<div class="panel"><p class="muted">Checking…</p></div>`;
-  if (fb.error) return `<div class="panel"><p class="muted">${esc(fb.error)}</p><ul class="points">${S.flow.m.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
-  return `<div class="panel">
-    ${(fb.got || []).length ? `<p class="eyebrow">You got</p><ul class="points">${fb.got.map(x => `<li class="fb-got">${esc(x)}</li>`).join("")}</ul>` : ""}
-    ${(fb.missed || []).length ? `<p class="eyebrow">You missed</p><ul class="points">${fb.missed.map(x => `<li class="fb-miss">${esc(x)}</li>`).join("")}</ul>` : ""}
-    ${fb.tip ? `<p>${esc(fb.tip)}</p>` : ""}</div>`;
+
+  const N = 6;
+  const steps = `<div class="steps" aria-label="Step ${step + 1} of ${N}">${Array.from({ length: N }, (_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>`;
+  if (step === 0) {
+    f.cta = `<button class="primary" data-act="next">${f.guess ? "Lock it in" : "Show me"}</button>`;
+    return `<div class="stage">${head}${steps}${thumb(m)}
+      <p class="question">${esc(m.q)}</p>
+      <label class="eyebrow" for="guess">Take a guess first. Guessing, even wrong, helps it stick.</label>
+      <textarea id="guess" style="min-height:76px" placeholder="My guess is…">${esc(f.guess)}</textarea></div>`;
+  }
+  if (step === 1) {
+    f.cta = `<button class="primary" data-act="next">Got it, what's the takeaway?</button>`;
+    return `<div class="stage">${head}${steps}${who}${playerHTML(m)}
+      ${f.guess ? `<p class="muted small">Your guess: “${esc(f.guess)}”</p>` : ""}${clipHTML(m)}</div>`;
+  }
+  if (step === 2) {
+    f.cta = `<button class="primary" data-act="next">Test yourself</button>`;
+    return `<div class="stage">${head}${steps}<p class="eyebrow">The line worth repeating</p><p class="line">${esc(m.line)}</p>
+      <div class="sheet"><p>${esc(m.idea)}</p>${m.caveat ? `<p class="caveat">${esc(m.caveat)}</p>` : ""}</div>${examplesHTML(m)}</div>`;
+  }
+  if (step === 3) {
+    f.cta = f.pick === null ? "" : `<button class="primary" data-act="next">Now say it in your words</button>`;
+    return `<div class="stage">${head}${steps}${quizHTML(m)}</div>`;
+  }
+  if (step === 4) {
+    f.cta = `<button class="primary" data-act="next">Done</button>`;
+    return `<div class="stage">${head}${steps}<p class="eyebrow">Tell it back</p><h2>Explain it like you're telling a friend</h2>
+      <p class="muted">About 30 seconds, without looking back. Saying it out loud works best.</p>
+      <textarea id="retell" placeholder="So there's this idea from ${esc(e.guest)}…">${esc(f.retell)}</textarea>
+      ${S.dictation ? `<button class="mic" data-act="mic" aria-pressed="false">${icon("mic")} Say it out loud</button>` : ""}
+      <div class="sheet"><p class="eyebrow">Tick what you covered</p>
+        ${m.points.map((p, i) => `<label class="check" for="pt${i}"><input type="checkbox" id="pt${i}"><span>${esc(p)}</span></label>`).join("")}</div></div>`;
+  }
+  f.cta = `<button class="primary" data-act="finish">Save and finish</button>`;
+  return `<div class="stage">${head}${steps}<p class="eyebrow">Use it this week</p><h2>Your mission</h2>
+    <div class="sheet" style="${vars(m)};border-color:var(--hl)"><p style="font-size:1.1rem;font-weight:600">${esc(x.tryit || "Use this idea in one conversation this week.")}</p></div>
+    <p class="eyebrow">An easy way to bring it up</p>
+    <div class="sheet"><p style="font-size:1.05rem">“${esc(m.opener)}”</p><button data-act="copy">Copy opener</button></div>
+    ${notesHTML(m)}
+    <p class="muted small">It comes back as a replay tomorrow, then after ${INTERVALS[1]} and ${INTERVALS[2]} more days.</p>
+    <button data-act="used">${icon("check")} I've already used it</button></div>`;
 }
 
 function readInputs() {
-  const g = document.getElementById("guess"); if (g) S.flow.guess = g.value.trim();
-  const r = document.getElementById("retell"); if (r) S.flow.retell = r.value;
+  const f = S.flow; if (!f) return;
+  const g = document.getElementById("guess"); if (g) f.guess = g.value.trim();
+  const r = document.getElementById("retell"); if (r) f.retell = r.value;
+  const n = document.getElementById("note"); if (n) saveNote(f.m, n.value);
 }
 function bindFlow() {
-  document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => act(b.dataset.act, b));
+  document.querySelectorAll("#app [data-act]").forEach(b => b.onclick = () => act(b.dataset.act, b));
+  const g = document.getElementById("guess");
+  if (g) g.oninput = () => { const b = document.querySelector('#bar [data-act="next"]'); if (b) b.textContent = g.value.trim() ? "Lock it in" : "Show me"; };
+  const n = document.getElementById("note");
+  if (n) n.oninput = () => { clearTimeout(n._t); n._t = setTimeout(() => saveNote(S.flow.m, n.value), 400); };
+  bindPlayer();
 }
 async function act(a, btn) {
-  const f = S.flow, m = f.m;
+  const f = S.flow; if (!f) return; const m = f.m;
   readInputs();
   if (a === "close") return closeFlow();
-  if (a === "next") { stopDictation(); f.step++; render(); window.scrollTo(0, 0); return; }
+  if (a === "next") { stopDictation(); stopStory(); f.step++; if (f.mode === "learn" && f.step !== 3) f.pick = f.step > 3 ? f.pick : null; render(); window.scrollTo(0, 0); return; }
+  if (a === "pick") { f.pick = +btn.dataset.i; render(); return; }
   if (a === "gotit" || a === "missed") { markReplay(m, a === "gotit"); toast(a === "gotit" ? "Nice. It'll come back later." : "No problem. It'll come back tomorrow."); return closeFlow(); }
-  if (a === "used") { markUsed(m); if (f.mode !== "learn") return closeFlow(); return render(); }
-  if (a === "finish") { if (f.mode === "learn") markLearned(m, f.retell); toast("Saved"); return closeFlow(); }
-  if (a === "copy") {
-    try { await navigator.clipboard.writeText(m.opener); toast("Copied"); } catch (e) { toast("Couldn't copy. Select the text instead."); }
-    return;
-  }
+  if (a === "used") { markUsed(m); return; }
+  if (a === "finish") { markLearned(m); toast("Saved. See you at the replay."); return closeFlow(); }
+  if (a === "copy") { try { await navigator.clipboard.writeText(m.opener); toast("Copied"); } catch (e) { toast("Couldn't copy. Select the text instead."); } return; }
   if (a === "mic") return toggleDictation(btn);
-  if (a === "check") return checkRetell();
 }
 
-function stopDictation() { if (S.dictating && S.dictation) { S.dictation.stop().catch(() => {}); } S.dictating = false; }
-function toggleDictation(btn) {
-  const d = S.dictation; if (!d) return;
-  if (S.dictating) { stopDictation(); btn.setAttribute("aria-pressed", "false"); btn.textContent = "🎙 Say it out loud"; return; }
-  const ta = document.getElementById("retell");
-  const base = ta.value ? ta.value.replace(/\s*$/, " ") : "";
-  let finals = "";
-  S.dictating = true;
-  btn.setAttribute("aria-pressed", "true"); btn.textContent = "■ Stop";
-  if (!S._dictBound) {
-    S._dictBound = true;
-    d.onPartial(({ text }) => { const t = document.getElementById("retell"); if (t && S.dictating) t.value = S._dictBase + S._dictFinals + text; });
-    d.onFinal(({ text }) => { S._dictFinals += text + " "; const t = document.getElementById("retell"); if (t) { t.value = S._dictBase + S._dictFinals; S.flow && (S.flow.retell = t.value); } });
-    d.onState(({ state }) => {
-      if (state === "idle") { S.dictating = false; const b = document.querySelector('[data-act="mic"]'); if (b) { b.setAttribute("aria-pressed", "false"); b.textContent = "🎙 Say it out loud"; } }
-    });
-  }
-  S._dictBase = base; S._dictFinals = finals;
-  d.start().catch(err => {
-    S.dictating = false; btn.setAttribute("aria-pressed", "false"); btn.textContent = "🎙 Say it out loud";
-    if (err && err.code === "not_granted") { S.dictation = null; render(); toast("Microphone is off for this page. You can type instead."); }
-  });
+/* ---------- story player: narration by the device's voice, captions word by word ---------- */
+const P = { m: null, i: 0, playing: false, muted: false, timer: null, utter: null };
+try { P.muted = localStorage.getItem("moments-muted") === "1"; } catch (e) {}
+function playerHTML(m) {
+  const lines = X(m.id).story || [m.q, m.idea, m.line];
+  return `<div class="player first" id="player" style="${vars(m)}" data-id="${m.id}">
+    <div class="bg"></div>
+    <div class="bars">${lines.map(() => `<i><b></b></i>`).join("")}</div>
+    <div class="head"><span>${esc(EPISODES[m.ep].guest)}'s idea, told by Moments</span></div>
+    <div class="art">${icon(X(m.id).icon || "sparkle", "")}</div>
+    <p class="cap static" id="cap">${esc(lines[0])}</p>
+    <button class="tapl" data-p="prev" aria-label="Previous scene"></button><button class="tapr" data-p="next" aria-label="Next scene"></button>
+    <div class="ctrls"><button data-p="toggle" aria-label="Pause">${icon("pause")}</button><button data-p="mute" aria-label="${P.muted ? "Turn sound on" : "Mute"}">${icon(P.muted ? "volume-x" : "volume-2")}</button></div>
+    <button class="start" data-p="start"><span class="big">${icon("play", "")}</span><span class="t">Play the ${storySecs(m)}-second story</span><span class="small" style="opacity:.8">Narrated with captions. Tap the sides to skip.</span></button>
+  </div>`;
 }
-
-async function checkRetell() {
-  const f = S.flow, m = f.m;
-  if (!f.retell.trim()) { toast("Tell it back first, then check it."); return; }
-  f.feedback = "loading"; render();
-  const prompt = `You are checking a learner's retelling of a short idea from a podcast clip, for a memory app.
-Speaker: ${EPISODES[m.ep].guest}.
-The idea: ${m.idea}
-Key points to look for: ${m.points.join("; ")}
-Learner's retelling: """${f.retell.slice(0, 2000)}"""
-Reply as JSON only: {"got": [short phrases for key points they captured], "missed": [short phrases for key points missing or wrong], "tip": "one friendly sentence on how to make the retelling punchier for a conversation"}. Use plain, warm language. Keep each phrase under 12 words.`;
-  try {
-    const out = await S.sample.json(prompt, { modelTier: "quick", cache: false });
-    f.feedback = { got: Array.isArray(out.got) ? out.got.map(String) : [], missed: Array.isArray(out.missed) ? out.missed.map(String) : [], tip: out.tip ? String(out.tip) : "" };
-  } catch (e) {
-    if (e && e.code === "not_granted") S.sample = null;
-    f.feedback = { error: "Couldn't check it automatically. Compare with the key points:" };
-  }
-  if (S.flow === f) render();
+function bindPlayer() {
+  const el = document.getElementById("player"); if (!el) return;
+  P.m = MOMENTS.find(x => x.id === el.dataset.id); P.i = 0; P.playing = false;
+  el.querySelectorAll("[data-p]").forEach(b => b.onclick = ev => { ev.stopPropagation(); playerAct(b.dataset.p); });
 }
+function lines() { return X(P.m.id).story || [P.m.q, P.m.idea, P.m.line]; }
+function playerAct(a) {
+  if (a === "start") { document.querySelector("#player .start").remove(); P.playing = true; warmVoice(); return scene(0); }
+  if (a === "toggle") { P.playing ? pauseStory() : (P.playing = true, scene(P.i)); return; }
+  if (a === "mute") { P.muted = !P.muted; try { localStorage.setItem("moments-muted", P.muted ? "1" : "0"); } catch (e) {} const b = document.querySelector('[data-p="mute"]'); if (b) { b.innerHTML = icon(P.muted ? "volume-x" : "volume-2"); b.setAttribute("aria-label", P.muted ? "Turn sound on" : "Mute"); } if (P.playing) scene(P.i); return; }
+  if (a === "next") { if (P.i < lines().length - 1) { P.playing = true; scene(P.i + 1); } return; }
+  if (a === "prev") { P.playing = true; scene(Math.max(0, P.i - 1)); }
+}
+function pickVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const vs = speechSynthesis.getVoices().filter(v => /^en(-|_)/i.test(v.lang));
+  const rank = v => (/(natural|neural|premium|enhanced|siri)/i.test(v.name) ? 0 : /(google uk english|daniel|serena|samantha|karen|moira|arthur|martha)/i.test(v.name) ? 1 : /en-GB/i.test(v.lang) ? 2 : 3);
+  return vs.sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+function warmVoice() { if ("speechSynthesis" in window) { speechSynthesis.getVoices(); } }
+function stopStory() { P.token = (P.token || 0) + 1; clearTimeout(P.timer); clearTimeout(P.wt); if ("speechSynthesis" in window) speechSynthesis.cancel(); P.playing = false; }
+function pauseStory() {
+  stopStory();
+  const b = document.querySelector('[data-p="toggle"]'); if (b) { b.innerHTML = icon("play"); b.setAttribute("aria-label", "Play"); }
+  const cap = document.getElementById("cap"); if (cap) cap.classList.add("static");
+}
+function scene(i) {
+  clearTimeout(P.timer); clearTimeout(P.wt); if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const el = document.getElementById("player"); if (!el) return;
+  const L = lines(); P.i = i; const token = P.token = (P.token || 0) + 1;
+  el.classList.toggle("first", i === 0); el.classList.toggle("last", i === L.length - 1);
+  el.querySelectorAll(".bars i").forEach((b, k) => { b.classList.toggle("done", k < i); b.firstChild.style.transition = "none"; b.firstChild.style.width = k < i ? "100%" : "0"; });
+  const art = el.querySelector(".art"); art.classList.remove("pop"); void art.offsetWidth; art.classList.add("pop");
+  const words = L[i].split(/\s+/);
+  const cap = document.getElementById("cap");
+  cap.className = "cap in"; cap.innerHTML = words.map(w => `<span>${esc(w)} </span>`).join("");
+  const tb = document.querySelector('[data-p="toggle"]'); if (tb) { tb.innerHTML = icon("pause"); tb.setAttribute("aria-label", "Pause"); }
+  const spans = cap.querySelectorAll("span");
+  const est = Math.max(2400, words.length * 380 + 900);
+  const bar = el.querySelectorAll(".bars i b")[i];
+  requestAnimationFrame(() => { bar.style.transition = `width ${est}ms linear`; bar.style.width = "100%"; });
+  const advance = () => { if (!P.playing || P.m == null || token !== P.token) return; if (i < L.length - 1) P.timer = setTimeout(() => scene(i + 1), 450); else { P.playing = false; cap.classList.add("static"); const b = document.querySelector('[data-p="toggle"]'); if (b) { b.innerHTML = icon("rotate-ccw"); b.setAttribute("aria-label", "Replay"); } P.i = 0; } };
+  // fallback word highlighting on a timer; replaced by real word boundaries when the voice reports them
+  let k = 0, gotBoundary = false;
+  const tick = () => { if (gotBoundary || !P.playing || token !== P.token) return; if (k < spans.length) { spans[k++].classList.add("on"); P.wt = setTimeout(tick, (est - 900) / spans.length); } };
+  clearTimeout(P.wt); tick();
+  if (P.muted || !("speechSynthesis" in window)) { P.timer = setTimeout(advance, est); return; }
+  const u = new SpeechSynthesisUtterance(L[i].replace(/[“”]/g, '"'));
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+  u.rate = 1.02; u.pitch = 1;
+  const offsets = []; let pos = 0; words.forEach(w => { offsets.push(pos); pos += w.length + 1; });
+  u.onboundary = ev => { if (ev.name && ev.name !== "word") return; gotBoundary = true; let idx = offsets.findIndex((o, n) => ev.charIndex < (offsets[n + 1] ?? Infinity)); spans.forEach((s, n) => s.classList.toggle("on", n <= idx)); };
+  let ended = false;
+  u.onend = () => { if (ended) return; ended = true; spans.forEach(s => s.classList.add("on")); advance(); };
+  u.onerror = () => { if (ended) return; ended = true; P.timer = setTimeout(advance, 600); };
+  // if the voice never starts (some browsers), keep the story moving on the caption timer
+  P.timer = setTimeout(() => { if (!speechSynthesis.speaking && !ended) { ended = true; advance(); } }, est + 2500);
+  P.utter = u; speechSynthesis.speak(u);
+}
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+document.addEventListener("visibilitychange", () => { if (document.hidden && P.playing) pauseStory(); });
 
+S.progress = lsGet(LS_KEY, {}) || {};
+S.days = lsGet(LS_DAYS, []) || [];
+initDictation();
 render();
-initStore();
-initExtras();
 </script>
 </body>
 </html>
